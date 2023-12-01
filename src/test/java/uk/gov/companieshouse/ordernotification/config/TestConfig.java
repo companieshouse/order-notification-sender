@@ -1,6 +1,9 @@
 package uk.gov.companieshouse.ordernotification.config;
 
 import email.email_send;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import org.apache.avro.specific.SpecificRecord;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -10,22 +13,22 @@ import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Scope;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
+import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.ordernotification.consumer.MessageDeserialiser;
+import uk.gov.companieshouse.ordernotification.consumer.itemgroupprocessedsend.ItemGroupProcessedSendEmailSender;
+import uk.gov.companieshouse.ordernotification.consumer.itemgroupprocessedsend.ItemGroupProcessedSendHandler;
 import uk.gov.companieshouse.orders.OrderReceived;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
-
-@Configuration
+@TestConfiguration
 public class TestConfig {
 
     @Bean
@@ -88,4 +91,12 @@ public class TestConfig {
         @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
         return createProducer(bootstrapServers, ItemGroupProcessedSend.class);
     }
+
+    @Bean
+    @Primary
+    public ItemGroupProcessedSendHandler getItemGroupProcessedSendHandler(Logger logger) {
+        return new ItemGroupProcessedSendEmailSender(logger);
+    }
+
+
 }
