@@ -5,6 +5,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.stereotype.Component;
+import uk.gov.companieshouse.ordernotification.kafka.KafkaTopics;
 
 @Component
 public class KafkaTopicInitialiser implements InitializingBean {

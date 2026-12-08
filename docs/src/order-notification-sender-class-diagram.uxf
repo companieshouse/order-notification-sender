@@ -28,7 +28,7 @@
       <w>354</w>
       <h>54</h>
     </coordinates>
-    <panel_attributes>uk.gov.companieshouse.ordernotification.errorhandler::ErrorHandlingService
+    <panel_attributes>uk.gov.companieshouse.ordernotification.services.errorhandler::ErrorHandlingService
 --
 @EventListener
 +handleEvent(EmailSendFailedEvent event) : void
@@ -72,7 +72,7 @@ bg=gray
       <w>384</w>
       <h>54</h>
     </coordinates>
-    <panel_attributes>uk.gov.companieshouse.ordernotification.ordernotificationsender::
+    <panel_attributes>uk.gov.companieshouse.ordernotification.services.ordernotification::
 OrderNotificationSenderService
 --
 @EventListener
@@ -90,7 +90,7 @@ OrderNotificationSenderService
       <w>282</w>
       <h>60</h>
     </coordinates>
-    <panel_attributes>uk.gov.companieshouse.ordernotification.ordernotificationsender::
+    <panel_attributes>uk.gov.companieshouse.ordernotification.services.ordernotification::
 SendOrderNotificationEvent
 --
 +getRetryCount() : int
@@ -424,7 +424,7 @@ EmailSendModel</panel_attributes>
       <w>222</w>
       <h>66</h>
     </coordinates>
-    <panel_attributes>uk.gov.companieshouse.ordernotification.emailsender::
+    <panel_attributes>uk.gov.companieshouse.ordernotification.services.ordernotification::
 EmailSendFailedEvent
 --
 +getEventSource() : Object
@@ -636,7 +636,7 @@ SendOrderNotificationEvent</panel_attributes>
       <w>282</w>
       <h>24</h>
     </coordinates>
-    <panel_attributes>uk.gov.companieshouse.ordernotification.emailsendmodel::
+    <panel_attributes>uk.gov.companieshouse.ordernotification.model.email::
 CertificateOrderNotificationModel</panel_attributes>
     <additional_attributes/>
   </element>
@@ -648,7 +648,7 @@ CertificateOrderNotificationModel</panel_attributes>
       <w>282</w>
       <h>24</h>
     </coordinates>
-    <panel_attributes>uk.gov.companieshouse.ordernotification.emailsendmodel::
+    <panel_attributes>uk.gov.companieshouse.ordernotification.model.email::
 MissingImageOrderNotificationModel</panel_attributes>
     <additional_attributes/>
   </element>
@@ -660,7 +660,7 @@ MissingImageOrderNotificationModel</panel_attributes>
       <w>282</w>
       <h>24</h>
     </coordinates>
-    <panel_attributes>uk.gov.companieshouse.ordernotification.emailsendmodel::
+    <panel_attributes>uk.gov.companieshouse.ordernotification.model.email::
 DocumentOrderNotificationModel</panel_attributes>
     <additional_attributes/>
   </element>
