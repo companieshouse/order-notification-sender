@@ -1,10 +1,10 @@
 package uk.gov.companieshouse.ordernotification.config;
 
+import email.email_send;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-
 import org.apache.avro.specific.SpecificRecord;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -14,31 +14,23 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Scope;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.EmbeddedKafkaKraftBroker;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
-
-import email.email_send;
-import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
-import uk.gov.companieshouse.logging.Logger;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendEmailSender;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendHandler;
-import uk.gov.companieshouse.orders.OrderReceived;
 import uk.gov.companieshouse.ordernotification.kafka.KafkaTopics;
+import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
+import uk.gov.companieshouse.orders.OrderReceived;
 
 @TestConfiguration
 public class TestConfig {
 
     @Bean
     EmbeddedKafkaBroker embeddedKafkaBroker() {
-      return new EmbeddedKafkaKraftBroker(1, 1,"item-group-processed-send" )
+      return new EmbeddedKafkaKraftBroker(1, 1)
         .brokerListProperty("spring.kafka.bootstrap-servers");
     }
 
@@ -91,19 +83,4 @@ public class TestConfig {
         props.put(ConsumerConfig.GROUP_ID_CONFIG, ""+new Random().nextInt());
         return new KafkaConsumer<>(props, new StringDeserializer(), new MessageDeserialiser<>(email_send.class));
     }
-
-    @Bean
-    KafkaProducer<String, ItemGroupProcessedSend> itemGroupProcessedSendProducer(
-        @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
-        return createProducer(bootstrapServers, ItemGroupProcessedSend.class);
-    }
-
-    @Bean
-    @Primary
-    public ItemGroupProcessedSendHandler getItemGroupProcessedSendHandler(Logger logger,
-        ApplicationEventPublisher applicationEventPublisher) {
-        return new ItemGroupProcessedSendEmailSender(logger, applicationEventPublisher);
-    }
-
-
 }

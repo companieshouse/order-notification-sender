@@ -1,7 +1,5 @@
 package uk.gov.companieshouse.ordernotification.config;
 
-import consumer.deserialization.AvroDeserializer;
-import consumer.serialization.AvroSerializer;
 import email.email_send;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,16 +17,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Scope;
-import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
-import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendConsumerAspect;
-import uk.gov.companieshouse.orders.OrderReceived;
 import uk.gov.companieshouse.ordernotification.kafka.KafkaTopics;
+import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
+import uk.gov.companieshouse.orders.OrderReceived;
 
 @TestConfiguration
 public class EmailSendSendTestConfig {
@@ -74,36 +69,8 @@ public class EmailSendSendTestConfig {
     }
 
     @Bean
-    KafkaProducer<String, ItemGroupProcessedSend> itemGroupProcessedSendProducer(
-        @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
-        return createProducer(bootstrapServers, ItemGroupProcessedSend.class);
-    }
-
-    @Bean
-    KafkaConsumer<String, ItemGroupProcessedSend> testConsumer(
-        @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
-        final Map<String, Object> properties = new HashMap<>();
-        properties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        properties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        properties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, AvroSerializer.class);
-        properties.put(ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, StringDeserializer.class);
-        properties.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, AvroDeserializer.class);
-        properties.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-        properties.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false");
-        properties.put(ConsumerConfig.GROUP_ID_CONFIG, UUID.randomUUID().toString());
-        return new KafkaConsumer<>(
-            properties,
-            new StringDeserializer(),
-            new AvroDeserializer<>(ItemGroupProcessedSend.class));
-    }
-
-    @Bean
     CountDownLatch latch(@Value("${steps}") int steps) {
         return new CountDownLatch(steps);
     }
 
-    @Bean
-    ItemGroupProcessedSendConsumerAspect itemGroupProcessedSendConsumerAspect(CountDownLatch latch) {
-        return new ItemGroupProcessedSendConsumerAspect(latch);
-    }
 }
