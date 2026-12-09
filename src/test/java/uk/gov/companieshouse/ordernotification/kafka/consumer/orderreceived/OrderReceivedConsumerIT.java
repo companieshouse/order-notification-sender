@@ -4,6 +4,7 @@ package uk.gov.companieshouse.ordernotification.kafka.consumer.orderreceived;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,7 +37,7 @@ import uk.gov.companieshouse.orders.OrderReceived;
 @Import({KafkaConfig.class, TestConfig.class})
 @TestPropertySource(locations = "classpath:application-stubbed.properties")
 @WireMockTest(httpPort = 8523)
-class OrderReceivedConsumerIntegrationTest {
+class OrderReceivedConsumerIT {
 
     private static int orderId = 123456;
 
@@ -80,6 +81,36 @@ class OrderReceivedConsumerIntegrationTest {
 
         // then
         assertTrue(orderReceivedConsumerAspect.getEventLatch().await(30, TimeUnit.SECONDS));
+        WireMock.verify(1, postRequestedFor(urlEqualTo("/send-email")));
+    }
+
+    @ParameterizedTest
+    @MethodSource("orderReceivedFixturesProvider")
+    void testConsumesOrderReceivedFromRetryTopic(String fixtureFile)
+            throws ExecutionException, InterruptedException, IOException {
+        // given
+        WireMock.stubFor(get(urlEqualTo(getOrderReference()))
+                .willReturn(aResponse()
+                        .withStatus(HttpStatus.OK.value())
+                        .withHeader(HttpHeaders.CONTENT_TYPE, "application/json")
+                        .withBody(IOUtils.resourceToString(
+                                fixtureFile,
+                                StandardCharsets.UTF_8))));
+        WireMock.stubFor(post("/send-email")
+                .willReturn(aResponse()
+                        .withStatus(HttpStatus.OK.value())));
+        orderReceivedConsumerAspect.setEventLatch(new CountDownLatch(1));
+
+        // when
+        ProducerRecord<String, OrderReceived> producerRecord = new ProducerRecord<>(
+                kafkaTopics.getOrderReceivedRetry(),
+                kafkaTopics.getOrderReceivedRetry(),
+                getOrderReceived());
+        orderReceivedProducer.send(producerRecord).get();
+
+        // then
+        assertTrue(orderReceivedConsumerAspect.getEventLatch().await(30, TimeUnit.SECONDS));
+        WireMock.verify(1, postRequestedFor(urlEqualTo("/send-email")));
     }
 
     private static Stream<String> orderReceivedFixturesProvider() {
