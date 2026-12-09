@@ -1,4 +1,4 @@
-package uk.gov.companieshouse.ordernotification.model.event;
+package uk.gov.companieshouse.ordernotification.services.ordernotification;
 
 /**
  * An event that refers to another event.

@@ -1,4 +1,4 @@
-package uk.gov.companieshouse.ordernotification.apiclient.order;
+package uk.gov.companieshouse.ordernotification.apiclient;
 
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
-import uk.gov.companieshouse.ordernotification.model.event.EventSourceRetrievable;
+import uk.gov.companieshouse.ordernotification.services.ordernotification.EventSourceRetrievable;
 import uk.gov.companieshouse.ordernotification.logging.LoggingUtils;
 import uk.gov.companieshouse.ordernotification.kafka.producer.MessageProducer;
 import uk.gov.companieshouse.orders.OrderReceived;

@@ -1,7 +1,5 @@
 package uk.gov.companieshouse.ordernotification.services.ordernotification;
 
-import uk.gov.companieshouse.ordernotification.model.event.EventSourceRetrievable;
-import uk.gov.companieshouse.ordernotification.model.event.OrderIdentifiable;
 
 import java.util.Objects;
 

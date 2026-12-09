@@ -1,4 +1,4 @@
-package uk.gov.companieshouse.ordernotification.model.event;
+package uk.gov.companieshouse.ordernotification.services.ordernotification;
 
 /**
  * Identifies an order by reference number and number of retries.

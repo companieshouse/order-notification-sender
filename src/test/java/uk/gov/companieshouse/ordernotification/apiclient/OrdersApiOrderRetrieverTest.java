@@ -1,4 +1,4 @@
-package uk.gov.companieshouse.ordernotification.apiclient.order;
+package uk.gov.companieshouse.ordernotification.apiclient;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;

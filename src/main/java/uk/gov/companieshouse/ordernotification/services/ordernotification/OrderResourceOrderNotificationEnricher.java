@@ -7,9 +7,9 @@ import uk.gov.companieshouse.ordernotification.model.email.EmailSend;
 import uk.gov.companieshouse.ordernotification.exception.MappingException;
 import uk.gov.companieshouse.ordernotification.services.mapping.OrdersApiDetailsMapper;
 import uk.gov.companieshouse.ordernotification.logging.LoggingUtils;
-import uk.gov.companieshouse.ordernotification.apiclient.order.OrderRetrievable;
-import uk.gov.companieshouse.ordernotification.apiclient.order.OrdersApiWrappable;
-import uk.gov.companieshouse.ordernotification.apiclient.order.OrdersResponseException;
+import uk.gov.companieshouse.ordernotification.apiclient.OrderRetrievable;
+import uk.gov.companieshouse.ordernotification.apiclient.OrdersApiWrappable;
+import uk.gov.companieshouse.ordernotification.apiclient.OrdersResponseException;
 
 /**
  * This service does the following:

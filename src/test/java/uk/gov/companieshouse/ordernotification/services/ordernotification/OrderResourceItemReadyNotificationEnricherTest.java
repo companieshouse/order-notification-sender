@@ -19,9 +19,9 @@ import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.ordernotification.services.mapping.OrdersApiDetailsMapper;
 import uk.gov.companieshouse.ordernotification.fixtures.TestConstants;
 import uk.gov.companieshouse.ordernotification.logging.LoggingUtils;
-import uk.gov.companieshouse.ordernotification.apiclient.order.OrderRetrievable;
-import uk.gov.companieshouse.ordernotification.apiclient.order.OrdersApiWrappable;
-import uk.gov.companieshouse.ordernotification.apiclient.order.OrdersResponseException;
+import uk.gov.companieshouse.ordernotification.apiclient.OrderRetrievable;
+import uk.gov.companieshouse.ordernotification.apiclient.OrdersApiWrappable;
+import uk.gov.companieshouse.ordernotification.apiclient.OrdersResponseException;
 
 @ExtendWith(MockitoExtension.class)
 class OrderResourceItemReadyNotificationEnricherTest {

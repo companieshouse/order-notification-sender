@@ -1,4 +1,4 @@
-package uk.gov.companieshouse.ordernotification.apiclient.order;
+package uk.gov.companieshouse.ordernotification.apiclient;
 
 import org.springframework.stereotype.Component;
 import uk.gov.companieshouse.api.InternalApiClient;

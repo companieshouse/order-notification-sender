@@ -1,7 +1,6 @@
 package uk.gov.companieshouse.ordernotification.services.ordernotification;
 
 import java.util.Objects;
-import uk.gov.companieshouse.ordernotification.model.event.OrderIdentifiable;
 
 /**
  * Raised when an order is ready to be processed.

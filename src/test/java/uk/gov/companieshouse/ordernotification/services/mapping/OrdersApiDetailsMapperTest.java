@@ -21,7 +21,7 @@ import uk.gov.companieshouse.itemgroupprocessedsend.Item;
 import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.ordernotification.config.EmailConfiguration;
 import uk.gov.companieshouse.ordernotification.model.email.EmailSend;
-import uk.gov.companieshouse.ordernotification.apiclient.order.OrdersApiWrappable;
+import uk.gov.companieshouse.ordernotification.apiclient.OrdersApiWrappable;
 import uk.gov.companieshouse.ordernotification.exception.MappingException;
 import uk.gov.companieshouse.ordernotification.model.email.OrderNotificationEmailData;
 
