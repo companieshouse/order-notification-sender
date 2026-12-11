@@ -1,93 +1,107 @@
 package uk.gov.companieshouse.ordernotification.kafka;
 
-import java.util.HashMap;
 import java.util.Map;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
-import org.springframework.kafka.listener.DefaultErrorHandler;
-import org.springframework.util.backoff.FixedBackOff;
-import uk.gov.companieshouse.kafka.exceptions.ProducerConfigException;
-import uk.gov.companieshouse.kafka.producer.Acks;
-import uk.gov.companieshouse.kafka.producer.CHKafkaProducer;
-import uk.gov.companieshouse.kafka.producer.ProducerConfig;
-import uk.gov.companieshouse.logging.Logger;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
+import org.springframework.kafka.core.DefaultKafkaProducerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.ProducerFactory;
+import org.springframework.kafka.listener.ContainerProperties;
+import org.springframework.kafka.retrytopic.DltStrategy;
+import org.springframework.kafka.retrytopic.RetryTopicConfiguration;
+import org.springframework.kafka.retrytopic.RetryTopicConfigurationBuilder;
+import org.springframework.kafka.support.serializer.DelegatingByTypeSerializer;
+import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
+import uk.gov.companieshouse.ordernotification.exception.RetryableException;
+import uk.gov.companieshouse.ordernotification.serdes.KafkaPayloadDeserialiser;
+import uk.gov.companieshouse.ordernotification.serdes.KafkaPayloadSerialiser;
 import uk.gov.companieshouse.orders.OrderReceived;
 
 @Configuration
 @EnableKafka
 public class KafkaConfig {
 
-    private final String brokerAddresses;
-    private final Logger logger;
+    @Value("${kafka.bootstrap-servers}")
+    private String kafkaBrokers;
 
-    public KafkaConfig(@Value("${spring.kafka.bootstrap-servers}") String brokerAddresses,
-        Logger logger) {
-        this.brokerAddresses = brokerAddresses;
-        this.logger = logger;
+    @Bean
+    public ConsumerFactory<String, OrderReceived> messageReceiveConsumerFactory() {
+        return new DefaultKafkaConsumerFactory<>(
+                Map.of(
+                        ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaBrokers,
+                        ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class,
+                        ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class,
+                        ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, StringDeserializer.class,
+                        ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, KafkaPayloadDeserialiser.class,
+                        ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "latest",
+                        ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false"
+                ),
+                new StringDeserializer(),
+                new ErrorHandlingDeserializer<>(new KafkaPayloadDeserialiser()));
     }
 
     @Bean
-    public CHKafkaProducer chKafkaProducer(ProducerConfig producerConfig) {
-        return new CHKafkaProducer(producerConfig);
-    }
-
-    @Bean
-    public ConsumerFactory<String, OrderReceived> orderReceivedConsumerFactory() {
-        return new DefaultKafkaConsumerFactory<>(consumerConfigs(), new StringDeserializer(),
-            new MessageDeserialiser<>(OrderReceived.class));
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, OrderReceived> kafkaOrderReceivedListenerContainerFactory() {
+    public ConcurrentKafkaListenerContainerFactory<String, OrderReceived> listenerContainerFactory(
+            ConsumerFactory<String, OrderReceived> consumerFactory,
+            @Value("${kafka.consumer.concurrency}") Integer concurrency) {
         ConcurrentKafkaListenerContainerFactory<String, OrderReceived> factory = new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(orderReceivedConsumerFactory());
-        factory.setCommonErrorHandler(new DefaultErrorHandler(new FixedBackOff(0, 0)));
+        factory.setConsumerFactory(consumerFactory);
+        factory.setConcurrency(concurrency);
+        factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.RECORD);
         return factory;
     }
 
-    private Map<String, Object> consumerConfigs() {
-        Map<String, Object> props = new HashMap<>();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, brokerAddresses);
-        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, MessageDeserialiser.class);
-        return props;
+
+    @Bean
+    public ProducerFactory<String, Object> producerFactory(MessageFlags messageFlags,
+            @Value("${kafka.consumer.topic}") String topic,
+            @Value("${kafka.consumer.group}") String groupId) {
+        return new DefaultKafkaProducerFactory<>(
+                Map.of(
+                        ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaBrokers,
+                        ProducerConfig.ACKS_CONFIG, "all",
+                        ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
+                        ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, DelegatingByTypeSerializer.class,
+                        ProducerConfig.INTERCEPTOR_CLASSES_CONFIG, InvalidMessageRouter.class.getName(),
+                        "message-flags", messageFlags,
+                        "invalid-topic", "%s-%s-invalid".formatted(topic, groupId)),
+                new StringSerializer(), new DelegatingByTypeSerializer(
+                Map.of(
+                        byte[].class, new ByteArraySerializer(),
+                        OrderReceived.class, new KafkaPayloadSerialiser())));
     }
 
     @Bean
-    public ProducerConfig producerConfig() {
-        final ProducerConfig config = new ProducerConfig();
-        if (brokerAddresses != null && !brokerAddresses.isEmpty()) {
-            config.setBrokerAddresses(brokerAddresses.split(","));
-        } else {
-            throw new ProducerConfigException("Broker addresses for kafka broker missing, check if environment variable KAFKA_BROKER_ADDR is configured. " +
-                    "[Hint: The property 'kafka.broker.addresses' uses the value of this environment variable in live environments " +
-                    "and that of 'spring.embedded.kafka.brokers' property in test.]");
-        }
-        config.setRoundRobinPartitioner(true);
-        config.setAcks(Acks.WAIT_FOR_ALL);
-        config.setRetries(10);
-        config.setEnableIdempotence(false);
-        return config;
+    public KafkaTemplate<String, Object> kafkaTemplate(ProducerFactory<String, Object> producerFactory) {
+        return new KafkaTemplate<>(producerFactory);
     }
 
     @Bean
-    public PartitionOffset errorRecoveryOffset() {
-        return new PartitionOffset();
-    }
-
-    @Bean
-    @ConfigurationProperties(prefix = "kafka.topics")
-    KafkaTopics kafkaTopics() {
-        return new KafkaTopics();
+    public RetryTopicConfiguration retryTopicConfiguration(KafkaTemplate<String, Object> template,
+            @Value("${kafka.consumer.group}") String groupId,
+            @Value("${kafka.consumer.retry.max-attempts}") int attempts,
+            @Value("${kafka.consumer.retry.backoff-delay}") int delay) {
+        return RetryTopicConfigurationBuilder
+                .newInstance()
+                .doNotAutoCreateRetryTopics() // this is necessary to prevent failing connection during loading of spring app context
+                .maxAttempts(attempts)
+                .fixedBackOff(delay)
+                .useSingleTopicForSameIntervals()
+                .retryTopicSuffix("-%s-retry".formatted(groupId))
+                .dltSuffix("-%s-error".formatted(groupId))
+                .dltProcessingFailureStrategy(DltStrategy.FAIL_ON_ERROR)
+                .retryOn(RetryableException.class)
+                .create(template);
     }
 
 }
