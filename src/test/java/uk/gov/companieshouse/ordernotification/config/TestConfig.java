@@ -1,7 +1,9 @@
 package uk.gov.companieshouse.ordernotification.config;
 
 import email.email_send;
+import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
@@ -13,12 +15,19 @@ import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Scope;
-import org.springframework.kafka.test.EmbeddedKafkaBroker;
-import org.springframework.kafka.test.EmbeddedKafkaKraftBroker;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
+import org.springframework.kafka.listener.MessageListenerContainer;
+import org.springframework.kafka.test.utils.ContainerTestUtils;
+import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
+import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.utility.DockerImageName;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
 import uk.gov.companieshouse.ordernotification.kafka.KafkaTopics;
@@ -28,31 +37,59 @@ import uk.gov.companieshouse.orders.OrderReceived;
 @TestConfiguration
 public class TestConfig {
 
-    @Bean
-    EmbeddedKafkaBroker embeddedKafkaBroker() {
-      return new EmbeddedKafkaKraftBroker(1, 1)
-        .brokerListProperty("spring.kafka.bootstrap-servers");
+    private static final DockerImageName KAFKA_IMAGE = DockerImageName.parse("apache/kafka:4.1.1");
+    private static final Duration ASSIGNMENT_TIMEOUT = Duration.ofSeconds(30);
+
+    @Bean(initMethod = "start", destroyMethod = "stop")
+    KafkaContainer kafkaContainer() {
+        return new KafkaContainer(KAFKA_IMAGE);
     }
 
     @Bean
-    KafkaConsumer<String, email_send> emailSendConsumer(@Value("${spring.kafka.bootstrap-servers}") String bootstrapServers, EmbeddedKafkaBroker embeddedKafkaBroker, KafkaTopics kafkaTopics) {
+    DynamicPropertyRegistrar kafkaBootstrapServersProperty(KafkaContainer kafkaContainer) {
+        return registry -> registry.add("spring.kafka.bootstrap-servers", kafkaContainer::getBootstrapServers);
+    }
+
+    @Bean
+    ApplicationListener<ApplicationReadyEvent> awaitListenerAssignment(KafkaListenerEndpointRegistry registry) {
+        return event -> registry.getListenerContainers().stream()
+            .filter(MessageListenerContainer::isRunning)
+            .forEach(container -> ContainerTestUtils.waitForAssignment(container,
+                container.getContainerProperties().getTopics().length));
+    }
+
+    @Bean
+    @DependsOn("kafkaTopicInitialiser")
+    KafkaConsumer<String, email_send> emailSendConsumer(@Value("${spring.kafka.bootstrap-servers}") String bootstrapServers, KafkaTopics kafkaTopics) {
         Map<String, Object> props = KafkaTestUtils.consumerProps(bootstrapServers, UUID.randomUUID().toString(), true);
         KafkaConsumer<String, email_send> kafkaConsumer = new KafkaConsumer<>(props,
                 new StringDeserializer(),
                 new MessageDeserialiser<>(email_send.class));
 
-        embeddedKafkaBroker.consumeFromAnEmbeddedTopic(kafkaConsumer, kafkaTopics.getEmailSend());
+        subscribeAndAwaitAssignment(kafkaConsumer, kafkaTopics.getEmailSend());
         return kafkaConsumer;
     }
 
     @Bean
-    KafkaConsumer<String, OrderReceived> orderReceivedRetryConsumer(@Value("${spring.kafka.bootstrap-servers}") String bootstrapServers, EmbeddedKafkaBroker embeddedKafkaBroker, KafkaTopics kafkaTopics) {
+    @DependsOn("kafkaTopicInitialiser")
+    KafkaConsumer<String, OrderReceived> orderReceivedRetryConsumer(@Value("${spring.kafka.bootstrap-servers}") String bootstrapServers, KafkaTopics kafkaTopics) {
         Map<String, Object> props = KafkaTestUtils.consumerProps(bootstrapServers, UUID.randomUUID().toString(), true);
         KafkaConsumer<String, OrderReceived> kafkaConsumer = new KafkaConsumer<>(props,
                 new StringDeserializer(),
                 new MessageDeserialiser<>(OrderReceived.class));
-        embeddedKafkaBroker.consumeFromAnEmbeddedTopic(kafkaConsumer, kafkaTopics.getOrderReceivedRetry());
+        subscribeAndAwaitAssignment(kafkaConsumer, kafkaTopics.getOrderReceivedRetry());
         return kafkaConsumer;
+    }
+
+    private void subscribeAndAwaitAssignment(KafkaConsumer<?, ?> consumer, String topic) {
+        consumer.subscribe(List.of(topic));
+        final long deadline = System.nanoTime() + ASSIGNMENT_TIMEOUT.toNanos();
+        while (consumer.assignment().isEmpty()) {
+            if (System.nanoTime() > deadline) {
+                throw new IllegalStateException("Timed out waiting for partition assignment on " + topic);
+            }
+            consumer.poll(Duration.ofMillis(100));
+        }
     }
 
     @Bean
