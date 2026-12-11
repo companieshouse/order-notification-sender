@@ -1,8 +1,6 @@
 package uk.gov.companieshouse.ordernotification.fixtures;
 
 import java.time.LocalDateTime;
-import uk.gov.companieshouse.itemgroupprocessedsend.Item;
-import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 
 public final class TestConstants {
 
@@ -68,27 +66,6 @@ public final class TestConstants {
     public static final String USER_EMAIL = "demo@ch.gov.uk";
     public static final String CONFIRMATION_MESSAGE_HEAD = "Confirmation of your order number ";
     public static final String CONFIRMATION_MESSAGE = CONFIRMATION_MESSAGE_HEAD + "{0}";
-
-    public static final String GROUP_ITEM = "/item-groups/IG-437617-007343/items/CCD-768116-517990";
-    public static final String ITEM_ID = "CCD-768116-517990";
-    public static final String STATUS = "satisfied";
-    public static final String DIGITAL_DOCUMENT_LOCATION =
-        "s3://document-signing-api.development.ch.gov.uk/docker/certified-copy/application-pdf";
-    public static final String SAME_PARTITION_KEY = "key";
-
-    public static final ItemGroupProcessedSend ITEM_GROUP_PROCESSED_SEND;
-
-    static {
-        final ItemGroupProcessedSend message = new ItemGroupProcessedSend();
-        message.setOrderNumber(ORDER_REFERENCE_NUMBER);
-        message.setGroupItem(GROUP_ITEM);
-        final Item item = new Item();
-        item.setId(ITEM_ID);
-        item.setStatus(STATUS);
-        item.setDigitalDocumentLocation(DIGITAL_DOCUMENT_LOCATION);
-        message.setItem(item);
-        ITEM_GROUP_PROCESSED_SEND = message;
-    }
 
     private TestConstants(){
     }
