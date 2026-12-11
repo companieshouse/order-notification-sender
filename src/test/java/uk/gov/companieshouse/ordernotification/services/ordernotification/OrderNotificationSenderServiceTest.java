@@ -23,6 +23,7 @@ import uk.gov.companieshouse.api.handler.chskafka.request.PrivateSendEmailPost;
 import uk.gov.companieshouse.api.http.HttpClient;
 import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.logging.Logger;
+import uk.gov.companieshouse.ordernotification.exception.RetryableErrorException;
 import uk.gov.companieshouse.ordernotification.model.email.EmailSend;
 import uk.gov.companieshouse.ordernotification.fixtures.TestConstants;
 import uk.gov.companieshouse.ordernotification.logging.LoggingUtils;
@@ -96,7 +97,8 @@ class OrderNotificationSenderServiceTest {
     @Test
     void testPublishOrderEnrichmentFailedEventWhenOrdersResponseExceptionThrown() throws OrdersResponseException {
         //given
-        when(orderNotificationEnricher.enrich(any())).thenThrow(OrdersResponseException.class);
+        when(orderNotificationEnricher.enrich(any()))
+                .thenThrow(new RetryableErrorException("test", new RuntimeException("cause")));
         when(sendOrderNotificationEvent.getOrderURI()).thenReturn(TestConstants.ORDER_NOTIFICATION_REFERENCE);
         when(loggingUtils.getLogger()).thenReturn(logger);
         Map<String, Object> data = new HashMap<>();
