@@ -1,10 +1,7 @@
 package uk.gov.companieshouse.ordernotification.services.mapping;
 
 import org.springframework.stereotype.Component;
-import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.ordernotification.config.EmailConfiguration;
-import uk.gov.companieshouse.ordernotification.config.ItemReadyEmailConfiguration;
-import uk.gov.companieshouse.ordernotification.model.email.ItemReadyNotificationEmailData;
 import uk.gov.companieshouse.ordernotification.model.email.OrderNotificationEmailData;
 
 @Component
@@ -32,19 +29,6 @@ public class OrderNotificationEmailDataBuilderFactory {
                 this.certifiedCopyEmailDataMapper,
                 this.missingImageDeliveryEmailDataMapper,
                 this.emailConfiguration
-        );
-    }
-
-    OrderNotificationDataConvertable newConverter(final ItemGroupProcessedSend itemReadyNotification,
-        final ItemReadyEmailConfiguration itemReadyEmailConfig) {
-        return new ItemReadyNotificationEmailDataConverter(
-            new ItemReadyNotificationEmailData(),
-            this.certificateEmailDataMapper,
-            this.certifiedCopyEmailDataMapper,
-            this.missingImageDeliveryEmailDataMapper,
-            this.emailConfiguration,
-            itemReadyEmailConfig,
-            itemReadyNotification
         );
     }
 
