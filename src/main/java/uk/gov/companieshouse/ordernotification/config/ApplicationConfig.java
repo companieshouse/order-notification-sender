@@ -3,34 +3,18 @@ package uk.gov.companieshouse.ordernotification.config;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.function.Supplier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
-import uk.gov.companieshouse.api.InternalApiClient;
-import uk.gov.companieshouse.api.http.ApiKeyHttpClient;
 import uk.gov.companieshouse.api.model.order.item.CertificateTypeApi;
 import uk.gov.companieshouse.api.model.order.item.DeliveryTimescaleApi;
 import uk.gov.companieshouse.api.model.order.item.IncludeAddressRecordsTypeApi;
-import uk.gov.companieshouse.kafka.deserialization.DeserializerFactory;
-import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
 
 @Configuration
 public class ApplicationConfig implements WebMvcConfigurer {
-
-    @Bean
-    DeserializerFactory deserializerFactory() {
-        return new DeserializerFactory();
-    }
-
-    @Bean
-    SerializerFactory serializerFactory() {
-        return new SerializerFactory();
-    }
 
     @Bean("snakeCaseMapper")
     ObjectMapper objectMapper() {
@@ -67,16 +51,5 @@ public class ApplicationConfig implements WebMvcConfigurer {
         mappings.put(DeliveryTimescaleApi.STANDARD, "Standard");
         mappings.put(DeliveryTimescaleApi.SAME_DAY, "Express");
         return mappings;
-    }
-
-    @Bean
-    Supplier<InternalApiClient> internalApiClientSupplier(@Value("${chs.kafka.api.key}") final String chsKafkaApiKey,
-            @Value("${chs.kafka.api.url}") final String chsKafkaApiUrl) {
-        return () -> {
-            InternalApiClient internalApiClient = new InternalApiClient(new ApiKeyHttpClient(chsKafkaApiKey));
-            internalApiClient.setBasePath(chsKafkaApiUrl);
-
-            return internalApiClient;
-        };
     }
 }
