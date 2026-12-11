@@ -1,12 +1,12 @@
 package uk.gov.companieshouse.ordernotification.config;
 
+import email.email_send;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-
 import org.apache.avro.specific.SpecificRecord;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -17,11 +17,9 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.DependsOn;
-import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Scope;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.listener.MessageListenerContainer;
@@ -30,17 +28,11 @@ import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.utility.DockerImageName;
-
-import email.email_send;
-import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
-import uk.gov.companieshouse.logging.Logger;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendEmailSender;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendHandler;
-import uk.gov.companieshouse.orders.OrderReceived;
 import uk.gov.companieshouse.ordernotification.kafka.KafkaTopics;
+import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
+import uk.gov.companieshouse.orders.OrderReceived;
 
 @TestConfiguration
 public class TestConfig {
@@ -72,8 +64,8 @@ public class TestConfig {
         KafkaTopics kafkaTopics) {
         Map<String, Object> props = KafkaTestUtils.consumerProps(bootstrapServers, UUID.randomUUID().toString(), true);
         KafkaConsumer<String, email_send> kafkaConsumer = new KafkaConsumer<>(props,
-                new StringDeserializer(),
-                new MessageDeserialiser<>(email_send.class));
+            new StringDeserializer(),
+            new MessageDeserialiser<>(email_send.class));
 
         subscribeAndAwaitAssignment(kafkaConsumer, kafkaTopics.getEmailSend());
         return kafkaConsumer;
@@ -85,8 +77,8 @@ public class TestConfig {
         KafkaTopics kafkaTopics) {
         Map<String, Object> props = KafkaTestUtils.consumerProps(bootstrapServers, UUID.randomUUID().toString(), true);
         KafkaConsumer<String, OrderReceived> kafkaConsumer = new KafkaConsumer<>(props,
-                new StringDeserializer(),
-                new MessageDeserialiser<>(OrderReceived.class));
+            new StringDeserializer(),
+            new MessageDeserialiser<>(OrderReceived.class));
         subscribeAndAwaitAssignment(kafkaConsumer, kafkaTopics.getOrderReceivedRetry());
         return kafkaConsumer;
     }
@@ -113,7 +105,7 @@ public class TestConfig {
         config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         return new KafkaProducer<>(config, new StringSerializer(), (topic, data) -> {
             try {
-                return new SerializerFactory().getSpecificRecordSerializer(type).toBinary(data); //creates a leading space
+                return new SerializerFactory().getSpecificRecordSerializer(type).toBinary(data);
             } catch (SerializationException e) {
                 throw new RuntimeException(e);
             }
@@ -127,22 +119,7 @@ public class TestConfig {
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, MessageDeserialiser.class);
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, ""+new Random().nextInt());
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, String.valueOf(new Random().nextInt()));
         return new KafkaConsumer<>(props, new StringDeserializer(), new MessageDeserialiser<>(email_send.class));
     }
-
-    @Bean
-    KafkaProducer<String, ItemGroupProcessedSend> itemGroupProcessedSendProducer(
-        @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
-        return createProducer(bootstrapServers, ItemGroupProcessedSend.class);
-    }
-
-    @Bean
-    @Primary
-    public ItemGroupProcessedSendHandler getItemGroupProcessedSendHandler(Logger logger,
-        ApplicationEventPublisher applicationEventPublisher) {
-        return new ItemGroupProcessedSendEmailSender(logger, applicationEventPublisher);
-    }
-
-
 }
