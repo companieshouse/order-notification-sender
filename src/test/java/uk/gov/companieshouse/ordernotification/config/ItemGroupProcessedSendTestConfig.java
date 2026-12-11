@@ -36,11 +36,12 @@ import org.testcontainers.utility.DockerImageName;
 import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
-import uk.gov.companieshouse.ordernotification.consumer.MessageDeserialiser;
-import uk.gov.companieshouse.ordernotification.consumer.itemgroupprocessedsend.ItemGroupProcessedSendConsumerAspect;
-import uk.gov.companieshouse.ordernotification.consumer.itemgroupprocessedsend.ItemGroupProcessedSendHandler;
-import uk.gov.companieshouse.ordernotification.consumer.itemgroupprocessedsend.ItemGroupProcessedSendNonretryableExceptionThrower;
+import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
+import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendConsumerAspect;
+import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendHandler;
+import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendNonretryableExceptionThrower;
 import uk.gov.companieshouse.orders.OrderReceived;
+import uk.gov.companieshouse.ordernotification.kafka.KafkaTopics;
 
 @TestConfiguration
 public class ItemGroupProcessedSendTestConfig {

@@ -10,6 +10,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.testcontainers.kafka.KafkaContainer;
+import uk.gov.companieshouse.ordernotification.kafka.KafkaTopics;
 
 @Component
 public class KafkaTopicInitialiser implements InitializingBean {
