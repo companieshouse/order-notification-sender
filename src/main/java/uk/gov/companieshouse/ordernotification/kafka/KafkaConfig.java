@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -13,26 +12,15 @@ import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
-import org.springframework.kafka.core.DefaultKafkaProducerFactory;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
-import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.kafka.exceptions.ProducerConfigException;
-import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.producer.Acks;
 import uk.gov.companieshouse.kafka.producer.CHKafkaProducer;
 import uk.gov.companieshouse.kafka.producer.ProducerConfig;
-import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
 import uk.gov.companieshouse.logging.Logger;
-import uk.gov.companieshouse.logging.util.DataMap;
 import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.InvalidMessageRouter;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.MessageFlags;
 import uk.gov.companieshouse.orders.OrderReceived;
-
-import static uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.InvalidMessageRouter.*;
 
 @Configuration
 @EnableKafka
@@ -59,23 +47,9 @@ public class KafkaConfig {
     }
 
     @Bean
-    public ConsumerFactory<String, ItemGroupProcessedSend> itemGroupProcessedSendConsumerFactory() {
-        return new DefaultKafkaConsumerFactory<>(consumerConfigs(), new StringDeserializer(),
-            new MessageDeserialiser<>(ItemGroupProcessedSend.class));
-    }
-
-    @Bean
     public ConcurrentKafkaListenerContainerFactory<String, OrderReceived> kafkaOrderReceivedListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, OrderReceived> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(orderReceivedConsumerFactory());
-        factory.setCommonErrorHandler(new DefaultErrorHandler(new FixedBackOff(0, 0)));
-        return factory;
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, ItemGroupProcessedSend> kafkaItemGroupProcessedSendListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, ItemGroupProcessedSend> factory = new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(itemGroupProcessedSendConsumerFactory());
         factory.setCommonErrorHandler(new DefaultErrorHandler(new FixedBackOff(0, 0)));
         return factory;
     }
@@ -116,59 +90,4 @@ public class KafkaConfig {
         return new KafkaTopics();
     }
 
-    @Bean
-    // In the unlikely event that a SerializationException should occur, the RuntimeException used to wrap
-    // it is swallowed by spring/spring-kafka to which our exception types would be meaningless.
-    @SuppressWarnings("squid:S112")
-    public ProducerFactory<String, ItemGroupProcessedSend> producerFactory(
-        @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers,
-        MessageFlags messageFlags,
-        @Value("${kafka.topics.item-group-processed-send.invalid_message_topic}") String invalidMessageTopic) {
-
-        final Map<String, Object> producerFactoryConfig = new HashMap<>();
-        producerFactoryConfig.put(
-            org.apache.kafka.clients.producer.ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
-            bootstrapServers);
-        producerFactoryConfig.put(org.apache.kafka.clients.producer.ProducerConfig.ACKS_CONFIG,
-            "all");
-        producerFactoryConfig.put(
-            org.apache.kafka.clients.producer.ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
-            StringSerializer.class);
-        producerFactoryConfig.put(
-            org.apache.kafka.clients.producer.ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
-            StringSerializer.class);
-        producerFactoryConfig.put(
-            org.apache.kafka.clients.producer.ProducerConfig.INTERCEPTOR_CLASSES_CONFIG,
-            InvalidMessageRouter.class.getName());
-        producerFactoryConfig.put(MESSAGE_FLAGS, messageFlags);
-        producerFactoryConfig.put(INVALID_MESSAGE_TOPIC, invalidMessageTopic);
-        producerFactoryConfig.put(ENABLE_IDEMPOTENCE, false);
-
-        return new DefaultKafkaProducerFactory<>(
-            producerFactoryConfig,
-            new StringSerializer(),
-            (topic, data) -> {
-                try {
-                    return new SerializerFactory().getSpecificRecordSerializer(
-                            ItemGroupProcessedSend.class)
-                        .toBinary(data); //creates a leading space
-                } catch (SerializationException e) {
-                    final DataMap dataMap = new DataMap.Builder()
-                        .topic(topic)
-                        .kafkaMessage(data.toString())
-                        .build();
-                    logger.error("Caught SerializationException serializing kafka message: "
-                            + e.getMessage(),
-                        dataMap.getLogMap());
-                    throw new RuntimeException(e);
-                }
-            }
-        );
-    }
-
-    @Bean
-    public KafkaTemplate<String, ItemGroupProcessedSend> kafkaTemplate(
-        ProducerFactory<String, ItemGroupProcessedSend> producerFactory) {
-        return new KafkaTemplate<>(producerFactory);
-    }
 }
