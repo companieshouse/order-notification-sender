@@ -1,54 +1,14 @@
 package uk.gov.companieshouse.ordernotification.model;
 
-import java.util.Objects;
-
-public class MissingImageDelivery {
-    private final String id;
-    private final String dateFiled;
-    private final String type;
-    private final String description;
-    private final String companyNumber;
-    private final String fee;
-
-    public MissingImageDelivery(String id, String dateFiled, String type, String description,
-                                String companyNumber, String fee) {
-        this.id = id;
-        this.dateFiled = dateFiled;
-        this.type = type;
-        this.description = description;
-        this.companyNumber = companyNumber;
-        this.fee = fee;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getDateFiled() {
-        return dateFiled;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getCompanyNumber() {
-        return companyNumber;
-    }
-
-    public String getFee() {
-        return fee;
-    }
+public record MissingImageDelivery(String id, String dateFiled, String type, String description, String companyNumber,
+                                   String fee) {
 
     public static MissingImageDeliveryBuilder builder() {
         return new MissingImageDeliveryBuilder();
     }
 
     public static class MissingImageDeliveryBuilder {
+
         private String id;
         private String dateFiled;
         private String type;
@@ -91,20 +51,4 @@ public class MissingImageDelivery {
         }
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        MissingImageDelivery that = (MissingImageDelivery) o;
-        return Objects.equals(id, that.id) && Objects.equals(dateFiled, that.dateFiled) && Objects.equals(type, that.type) && Objects.equals(description, that.description) && Objects.equals(companyNumber, that.companyNumber) && Objects.equals(fee, that.fee);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, dateFiled, type, description, companyNumber, fee);
-    }
 }

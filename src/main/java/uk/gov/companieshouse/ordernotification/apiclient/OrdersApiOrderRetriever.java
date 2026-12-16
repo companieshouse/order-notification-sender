@@ -29,14 +29,15 @@ public class OrdersApiOrderRetriever implements OrderRetrievable {
     private final Supplier<InternalApiClient> internalPrivateApiClientSupplier;
 
     @Autowired
-    public OrdersApiOrderRetriever(@Qualifier("internalPrivateApiClientSupplier")Supplier<InternalApiClient> internalPrivateApiClientSupplier) {
+    public OrdersApiOrderRetriever(
+            @Qualifier("internalPrivateApiClientSupplier") Supplier<InternalApiClient> internalPrivateApiClientSupplier) {
         this.internalPrivateApiClientSupplier = internalPrivateApiClientSupplier;
     }
 
     @Override
     public OrdersApiWrappable getOrderData(String orderUri) {
 
-        LOGGER.debug("Fetching resource for order",DataMapHolder.getLogMap());
+        LOGGER.debug("Fetching resource for order", DataMapHolder.getLogMap());
 
         try {
             String orderPath = getOrderPath(orderUri);

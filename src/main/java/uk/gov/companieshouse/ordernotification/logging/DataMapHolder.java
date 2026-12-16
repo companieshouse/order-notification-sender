@@ -7,10 +7,10 @@ import uk.gov.companieshouse.logging.util.DataMap.Builder;
 public class DataMapHolder {
 
     private static final ThreadLocal<Builder> DATAMAP_BUILDER
-            = ThreadLocal.withInitial(() -> new Builder().requestId("uninitialised"));
+            = ThreadLocal.withInitial(() -> new Builder().orderId("uninitialised"));
 
-    public static void initialise(String requestId) {
-        DATAMAP_BUILDER.get().requestId(requestId);
+    public static void initialise(String orderId) {
+        DATAMAP_BUILDER.get().orderId(orderId);
     }
 
     private DataMapHolder() {
@@ -30,7 +30,7 @@ public class DataMapHolder {
                 .getLogMap();
     }
 
-    public static String getRequestId() {
-        return (String) getLogMap().get("request_id");
+    public static String getOrderId() {
+        return (String) getLogMap().get("order_id");
     }
 }

@@ -9,14 +9,11 @@ import static uk.gov.companieshouse.ordernotification.OrderNotificationApplicati
 import java.math.BigInteger;
 import java.util.Map;
 import java.util.Optional;
-
 import org.apache.kafka.clients.producer.ProducerInterceptor;
 import org.apache.kafka.clients.producer.ProducerRecord;
-import org.apache.kafka.clients.producer.RecordMetadata;
-
-import uk.gov.companieshouse.ordernotification.logging.DataMapHolder;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
+import uk.gov.companieshouse.ordernotification.logging.DataMapHolder;
 
 public class InvalidMessageRouter implements ProducerInterceptor<String, Object> {
 
@@ -48,11 +45,6 @@ public class InvalidMessageRouter implements ProducerInterceptor<String, Object>
 
             return new ProducerRecord<>(invalidTopic, producerRecord.key(), producerRecord.value());
         }
-    }
-
-    @Override
-    public void onAcknowledgement(RecordMetadata metadata, Exception exception) {
-        //
     }
 
     @Override

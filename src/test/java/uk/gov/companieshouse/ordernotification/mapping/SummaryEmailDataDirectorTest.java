@@ -18,8 +18,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.companieshouse.api.model.order.OrdersApi;
 import uk.gov.companieshouse.api.model.order.item.BaseItemApi;
 import uk.gov.companieshouse.ordernotification.exception.NonRetryableException;
-import uk.gov.companieshouse.ordernotification.mapping.OrderNotificationDataConvertable;
-import uk.gov.companieshouse.ordernotification.mapping.SummaryEmailDataDirector;
 import uk.gov.companieshouse.ordernotification.model.OrderNotificationEmailData;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,9 +40,6 @@ class SummaryEmailDataDirectorTest {
 
     @Mock
     private BaseItemApi missingImageDelivery;
-
-    @Mock
-    private OrderNotificationEmailData emailData;
 
     @Test
     @DisplayName("test maps item kinds to the correct mapper methods")
