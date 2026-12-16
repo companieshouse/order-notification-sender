@@ -24,8 +24,8 @@ public class ApiClient {
 
     @Bean("internalApiClientSupplier")
     Supplier<InternalApiClient> internalApiClientSupplier(
-            @Value("${chs.kafka.api.key}") String apiKey,
-            @Value("${chs.kafka.api.url}") String apiUrl) {
+            @Value("${internal.api.key}") String apiKey,
+            @Value("${internal.api.url}") String apiUrl) {
         return () -> {
             InternalApiClient internalApiClient = new InternalApiClient(new ApiKeyHttpClient(apiKey));
             internalApiClient.setBasePath(apiUrl);

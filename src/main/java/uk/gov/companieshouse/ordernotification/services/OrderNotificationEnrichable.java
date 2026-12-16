@@ -1,6 +1,6 @@
 package uk.gov.companieshouse.ordernotification.services;
 
-import uk.gov.companieshouse.ordernotification.apiclient.OrdersResponseException;
+import uk.gov.companieshouse.ordernotification.exception.OrdersResponseException;
 import uk.gov.companieshouse.ordernotification.model.EmailSend;
 
 /**
