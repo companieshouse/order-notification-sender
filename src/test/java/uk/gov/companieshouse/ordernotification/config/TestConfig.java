@@ -28,32 +28,32 @@ import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.kafka.test.utils.ContainerTestUtils;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.context.DynamicPropertyRegistrar;
-import org.testcontainers.kafka.ConfluentKafkaContainer;
+import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.utility.DockerImageName;
 
 import email.email_send;
 import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
 import uk.gov.companieshouse.logging.Logger;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.MessageDeserialiser;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendEmailSender;
-import uk.gov.companieshouse.ordernotification.kafka.consumer.itemgroupprocessedsend.ItemGroupProcessedSendHandler;
+import uk.gov.companieshouse.ordernotification.consumer.MessageDeserialiser;
+import uk.gov.companieshouse.ordernotification.consumer.itemgroupprocessedsend.ItemGroupProcessedSendEmailSender;
+import uk.gov.companieshouse.ordernotification.consumer.itemgroupprocessedsend.ItemGroupProcessedSendHandler;
 import uk.gov.companieshouse.orders.OrderReceived;
-import uk.gov.companieshouse.ordernotification.kafka.KafkaTopics;
 
 @TestConfiguration
 public class TestConfig {
 
-    private static final String KAFKA_IMAGE = "confluentinc/cp-kafka:8.4.1";
+    private static final DockerImageName KAFKA_IMAGE = DockerImageName.parse("apache/kafka:4.1.1");
     private static final Duration ASSIGNMENT_TIMEOUT = Duration.ofSeconds(30);
 
     @Bean(initMethod = "start", destroyMethod = "stop")
-    ConfluentKafkaContainer kafkaContainer() {
-        return new ConfluentKafkaContainer(KAFKA_IMAGE);
+    KafkaContainer kafkaContainer() {
+        return new KafkaContainer(KAFKA_IMAGE);
     }
 
     @Bean
-    DynamicPropertyRegistrar kafkaBootstrapServersProperty(ConfluentKafkaContainer kafkaContainer) {
+    DynamicPropertyRegistrar kafkaBootstrapServersProperty(KafkaContainer kafkaContainer) {
         return registry -> registry.add("spring.kafka.bootstrap-servers", kafkaContainer::getBootstrapServers);
     }
 
