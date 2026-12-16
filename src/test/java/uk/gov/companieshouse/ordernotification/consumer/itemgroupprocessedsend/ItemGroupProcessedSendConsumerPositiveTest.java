@@ -24,8 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.kafka.test.EmbeddedKafkaBroker;
-import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.messaging.Message;
 import org.springframework.test.annotation.DirtiesContext;
@@ -37,21 +35,10 @@ import uk.gov.companieshouse.ordernotification.config.ItemGroupProcessedSendTest
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-@EmbeddedKafka(
-    topics = {"${kafka.topics.item-group-processed-send}",
-        "${kafka.topics.item-group-processed-send}-retry",
-        "${kafka.topics.item-group-processed-send}-error",
-        "${kafka.topics.item-group-processed-send}-invalid"},
-    controlledShutdown = true,
-    partitions = 1
-)
 @TestPropertySource(locations = "classpath:application-stubbed.properties")
 @Import(ItemGroupProcessedSendTestConfig.class)
 @ExtendWith(MockitoExtension.class)
 class ItemGroupProcessedSendConsumerPositiveTest {
-
-    @Autowired
-    private EmbeddedKafkaBroker embeddedKafkaBroker;
 
     @Autowired
     private KafkaConsumer<String, ItemGroupProcessedSend> testConsumer;
@@ -74,9 +61,6 @@ class ItemGroupProcessedSendConsumerPositiveTest {
 
     @Test
     void testConsumeFromMainTopic() throws InterruptedException {
-        //given
-        embeddedKafkaBroker.consumeFromAllEmbeddedTopics(testConsumer);
-
         //when
         testProducer.send(new ProducerRecord<>(
             mainTopicName, 0, System.currentTimeMillis(), SAME_PARTITION_KEY,
