@@ -17,6 +17,8 @@ import uk.gov.companieshouse.api.handler.order.PrivateOrderResourceHandler;
 import uk.gov.companieshouse.api.handler.order.request.OrdersGet;
 import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.api.model.order.OrdersApi;
+import uk.gov.companieshouse.ordernotification.exception.OrdersResponseException;
+import uk.gov.companieshouse.ordernotification.exception.OrdersServiceException;
 
 @ExtendWith(MockitoExtension.class)
 class OrdersApiOrderRetrieverTest {
