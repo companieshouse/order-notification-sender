@@ -13,9 +13,9 @@ public class OrderNotificationEmailDataBuilderFactory {
     private final EmailConfiguration emailConfiguration;
 
     public OrderNotificationEmailDataBuilderFactory(CertificateEmailDataMapper certificateEmailDataMapper,
-                                                    CertifiedCopyEmailDataMapper certifiedCopyEmailDataMapper,
-                                                    MissingImageDeliveryEmailDataMapper missingImageDeliveryEmailDataMapper,
-                                                    EmailConfiguration emailConfiguration) {
+            CertifiedCopyEmailDataMapper certifiedCopyEmailDataMapper,
+            MissingImageDeliveryEmailDataMapper missingImageDeliveryEmailDataMapper,
+            EmailConfiguration emailConfiguration) {
         this.certificateEmailDataMapper = certificateEmailDataMapper;
         this.certifiedCopyEmailDataMapper = certifiedCopyEmailDataMapper;
         this.missingImageDeliveryEmailDataMapper = missingImageDeliveryEmailDataMapper;

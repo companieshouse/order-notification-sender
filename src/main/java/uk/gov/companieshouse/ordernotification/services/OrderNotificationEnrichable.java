@@ -1,11 +1,10 @@
 package uk.gov.companieshouse.ordernotification.services;
 
-import uk.gov.companieshouse.ordernotification.model.EmailSend;
 import uk.gov.companieshouse.ordernotification.apiclient.OrdersResponseException;
+import uk.gov.companieshouse.ordernotification.model.EmailSend;
 
 /**
- * An enrichment that fetches a resource using a provided order reference number and maps it to
- * {@link EmailSend email data}.
+ * An enrichment that fetches a resource using a provided order reference number and maps it to {@link EmailSend email data}.
  */
 public interface OrderNotificationEnrichable {
 

@@ -25,23 +25,25 @@ import uk.gov.companieshouse.orders.OrderReceived;
  * Handles an order notification by enriching it with data fetched from the orders API.
  */
 @Service
-public class OrderNotificationSenderService  {
+public class OrderNotificationSenderService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(NAMESPACE);
 
     private final OrderNotificationEnrichable orderEnricher;
     private final Supplier<InternalApiClient> internalApiClientSupplier;
     private final ResponseHandler responseHandler;
+
     public OrderNotificationSenderService(OrderNotificationEnrichable orderEnricher,
-            @Qualifier("internalApiClientSupplier") Supplier<InternalApiClient> internalApiClientSupplier, ResponseHandler responseHandler) {
+            @Qualifier("internalApiClientSupplier") Supplier<InternalApiClient> internalApiClientSupplier,
+            ResponseHandler responseHandler) {
         this.orderEnricher = orderEnricher;
         this.internalApiClientSupplier = internalApiClientSupplier;
         this.responseHandler = responseHandler;
     }
 
     /**
-     * Handles an order notification by enriching it with data fetched from the orders API. If an error occurs when
-     * enriching the notification then a failure event will be published.
+     * Handles an order notification by enriching it with data fetched from the orders API. If an error occurs when enriching the
+     * notification then a failure event will be published.
      *
      */
     public void processMessage(final OrderReceived orderReceived) {
@@ -80,7 +82,7 @@ public class OrderNotificationSenderService  {
 
     private Optional<String> getRequestId() {
         var attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        if(attributes == null) {
+        if (attributes == null) {
             return Optional.empty();
         }
         return Optional.ofNullable(attributes.getRequest().getHeader("x-request-id"));
