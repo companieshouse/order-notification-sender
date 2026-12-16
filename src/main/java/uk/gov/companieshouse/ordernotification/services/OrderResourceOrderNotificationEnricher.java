@@ -9,8 +9,8 @@ import uk.gov.companieshouse.logging.LoggerFactory;
 import uk.gov.companieshouse.ordernotification.apiclient.OrderRetrievable;
 import uk.gov.companieshouse.ordernotification.apiclient.OrdersApiWrappable;
 import uk.gov.companieshouse.ordernotification.logging.DataMapHolder;
-import uk.gov.companieshouse.ordernotification.model.EmailSend;
 import uk.gov.companieshouse.ordernotification.mapping.OrdersApiDetailsMapper;
+import uk.gov.companieshouse.ordernotification.model.EmailSend;
 
 /**
  * This service does the following:
@@ -31,7 +31,7 @@ public class OrderResourceOrderNotificationEnricher implements OrderNotification
 
     @Autowired
     public OrderResourceOrderNotificationEnricher(OrderRetrievable orderRetrievable,
-        OrdersApiDetailsMapper ordersApiMapper) {
+            OrdersApiDetailsMapper ordersApiMapper) {
         this.orderRetrievable = orderRetrievable;
         this.ordersApiMapper = ordersApiMapper;
     }
@@ -41,10 +41,10 @@ public class OrderResourceOrderNotificationEnricher implements OrderNotification
      *
      * @param orderUri the order responsible for triggering the notification
      */
-    public EmailSend enrich(final String orderUri)  {
+    public EmailSend enrich(final String orderUri) {
         OrdersApiWrappable order = orderRetrievable.getOrderData(orderUri);
         LOGGER.debug("Mapping order", DataMapHolder.getLogMap());
-         return ordersApiMapper.mapToEmailSend(order);
+        return ordersApiMapper.mapToEmailSend(order);
     }
 
 }

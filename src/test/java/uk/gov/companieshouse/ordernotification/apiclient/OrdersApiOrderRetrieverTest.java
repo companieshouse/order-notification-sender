@@ -49,7 +49,7 @@ class OrdersApiOrderRetrieverTest {
 
         OrdersApiWrappable result = serviceUnderTest.getOrderData("/orders/1234");
 
-        assertSame(ordersApi, result.getOrdersApi());
+        assertSame(ordersApi, result.ordersApi());
     }
 
     @Test

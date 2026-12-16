@@ -11,7 +11,6 @@ public final class TestConstants {
     public static final String ORDER_VIEW = "£15";
     public static final String PAYMENT_REFERENCE = "ABCD-EFGH-IJKL";
     public static final String ORDER_NOTIFICATION_REFERENCE = "/orders/" + ORDER_REFERENCE_NUMBER;
-    public static final String KAFKA_TOPIC = "topic";
     public static final String PAYMENT_TIME = "27 July 2021 - 15:20:10";
     public static final String MAPPED_STANDARD_DELIVERY_TEXT = "Standard";
     public static final String MAPPED_EXPRESS_DELIVERY_TEXT = "Express";
@@ -67,6 +66,6 @@ public final class TestConstants {
     public static final String CONFIRMATION_MESSAGE_HEAD = "Confirmation of your order number ";
     public static final String CONFIRMATION_MESSAGE = CONFIRMATION_MESSAGE_HEAD + "{0}";
 
-    private TestConstants(){
+    private TestConstants() {
     }
 }
