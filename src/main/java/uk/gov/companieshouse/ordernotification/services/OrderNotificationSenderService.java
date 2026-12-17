@@ -67,9 +67,13 @@ public class OrderNotificationSenderService  {
             var sendEmailPost = sendEmailHandler.postSendEmail("/send-email", sendEmail);
 
             ApiResponse<Void> response = sendEmailPost.execute();
+            int statusCode = response.getStatusCode();
+            if (statusCode < 200 || statusCode > 299) {
+                responseHandler.handle(statusCode);
+            }
 
             LOGGER.info(format("Posted '%s' type email to CHS Kafka API (AppId: %s): (Response %d)",
-                    sendEmail.getMessageType(), sendEmail.getAppId(), response.getStatusCode()));
+                    sendEmail.getMessageType(), sendEmail.getAppId(), statusCode));
         } catch (ApiErrorResponseException ex) {
             responseHandler.handle(ex);
         }

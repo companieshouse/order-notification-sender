@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.function.Supplier;
@@ -110,5 +111,31 @@ class OrderNotificationSenderServiceTest {
         serviceUnderTest.processMessage(orderReceived);
 
         verify(responseHandler).handle(apiException);
+    }
+
+    @Test
+    void shouldDelegateNon2xxApiResponseStatusToResponseHandler() throws Exception {
+        OrderReceived orderReceived = new OrderReceived();
+        orderReceived.setOrderUri("/orders/12345678");
+
+        EmailSend emailSend = new EmailSend();
+        emailSend.setAppId("app-id");
+        emailSend.setMessageId("message-id");
+        emailSend.setMessageType("message-type");
+        emailSend.setEmailAddress("dev@example.com");
+        emailSend.setData("{\"key\":\"value\"}");
+
+        when(orderNotificationEnricher.enrich("/orders/12345678")).thenReturn(emailSend);
+        when(apiClientSupplier.get()).thenReturn(internalApiClient);
+        when(internalApiClient.getHttpClient()).thenReturn(httpClient);
+        when(internalApiClient.sendEmailHandler()).thenReturn(privateSendEmailHandler);
+        when(privateSendEmailHandler.postSendEmail(eq("/send-email"), any(SendEmail.class)))
+                .thenReturn(privateSendEmailPost);
+        when(privateSendEmailPost.execute()).thenReturn(new ApiResponse<>(460, null, null));
+
+        serviceUnderTest.processMessage(orderReceived);
+
+        verify(responseHandler).handle(460);
+        verifyNoMoreInteractions(responseHandler);
     }
 }
