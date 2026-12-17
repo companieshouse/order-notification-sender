@@ -12,6 +12,7 @@ import org.apache.kafka.common.serialization.Deserializer;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
 import uk.gov.companieshouse.ordernotification.exception.InvalidPayloadException;
+import uk.gov.companieshouse.ordernotification.logging.DataMapHolder;
 import uk.gov.companieshouse.orders.OrderReceived;
 
 public class KafkaPayloadDeserialiser implements Deserializer<OrderReceived> {
@@ -20,13 +21,17 @@ public class KafkaPayloadDeserialiser implements Deserializer<OrderReceived> {
 
     @Override
     public OrderReceived deserialize(String topic, byte[] data) {
+        if (data == null) {
+            throw new InvalidPayloadException(
+                    "Invalid payload: null record value (tombstone) received on topic: [%s]".formatted(topic));
+        }
         try {
             Decoder decoder = DecoderFactory.get().binaryDecoder(data, null);
             DatumReader<OrderReceived> reader = new ReflectDatumReader<>(OrderReceived.class);
             return reader.read(null, decoder);
-        } catch (IOException | AvroRuntimeException e) {
-            LOGGER.error("Error deserialising filing processed payload ", e);
-            throw new InvalidPayloadException(("Invalid payload: [%s] was provided".formatted(new String(data))), e);
+        } catch (IOException | AvroRuntimeException ex) {
+            LOGGER.error("Error deserialising message payload", ex, DataMapHolder.getLogMap());
+            throw new InvalidPayloadException("Invalid payload was provided", ex);
         }
     }
 }
