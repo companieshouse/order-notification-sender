@@ -36,7 +36,7 @@ public class OrdersApiOrderRetriever implements OrderRetrievable {
     @Override
     public OrdersApiWrappable getOrderData(String orderUri) {
 
-        LOGGER.debug("Fetching resource for order",DataMapHolder.getLogMap());
+        LOGGER.info("Fetching resource for order",DataMapHolder.getLogMap());
 
         try {
             String orderPath = getOrderPath(orderUri);
