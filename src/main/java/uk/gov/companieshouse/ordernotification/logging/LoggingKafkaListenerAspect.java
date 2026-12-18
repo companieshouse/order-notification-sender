@@ -9,7 +9,6 @@ import static uk.gov.companieshouse.ordernotification.OrderNotificationApplicati
 import java.net.URI;
 import java.nio.ByteBuffer;
 import java.util.Optional;
-
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -19,12 +18,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHeaders;
 import org.springframework.stereotype.Component;
-
-import uk.gov.companieshouse.filing.processed.FilingProcessed;
-import uk.gov.companieshouse.ordernotification.exception.NonRetryableException;
-import uk.gov.companieshouse.ordernotification.exception.RetryableException;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
+import uk.gov.companieshouse.ordernotification.exception.NonRetryableException;
+import uk.gov.companieshouse.ordernotification.exception.RetryableException;
 import uk.gov.companieshouse.orders.OrderReceived;
 
 @Component
@@ -101,7 +98,7 @@ class LoggingKafkaListenerAspect {
 
         final String orderUri = data.getOrderUri();
         if (orderUri == null || orderUri.isBlank()) {
-            String errorMessage ="Order URI is null or blank";
+            String errorMessage = "Order URI is null or blank";
             LOGGER.error(errorMessage, DataMapHolder.getLogMap());
             throw new NonRetryableException(errorMessage);
         }

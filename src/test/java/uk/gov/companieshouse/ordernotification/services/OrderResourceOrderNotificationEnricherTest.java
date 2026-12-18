@@ -14,7 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.companieshouse.ordernotification.apiclient.OrderRetrievable;
 import uk.gov.companieshouse.ordernotification.apiclient.OrdersApiWrappable;
-import uk.gov.companieshouse.ordernotification.apiclient.OrdersResponseException;
+import uk.gov.companieshouse.ordernotification.exception.OrdersResponseException;
 import uk.gov.companieshouse.ordernotification.fixtures.TestConstants;
 import uk.gov.companieshouse.ordernotification.mapping.OrdersApiDetailsMapper;
 import uk.gov.companieshouse.ordernotification.model.EmailSend;

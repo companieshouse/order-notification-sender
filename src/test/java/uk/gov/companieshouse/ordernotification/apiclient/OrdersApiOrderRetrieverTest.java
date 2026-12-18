@@ -17,6 +17,8 @@ import uk.gov.companieshouse.api.handler.order.PrivateOrderResourceHandler;
 import uk.gov.companieshouse.api.handler.order.request.OrdersGet;
 import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.api.model.order.OrdersApi;
+import uk.gov.companieshouse.ordernotification.exception.OrdersResponseException;
+import uk.gov.companieshouse.ordernotification.exception.OrdersServiceException;
 
 @ExtendWith(MockitoExtension.class)
 class OrdersApiOrderRetrieverTest {
@@ -49,7 +51,7 @@ class OrdersApiOrderRetrieverTest {
 
         OrdersApiWrappable result = serviceUnderTest.getOrderData("/orders/1234");
 
-        assertSame(ordersApi, result.getOrdersApi());
+        assertSame(ordersApi, result.ordersApi());
     }
 
     @Test

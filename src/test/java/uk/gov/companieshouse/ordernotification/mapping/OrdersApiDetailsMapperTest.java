@@ -19,11 +19,6 @@ import uk.gov.companieshouse.api.model.order.OrdersApi;
 import uk.gov.companieshouse.ordernotification.apiclient.OrdersApiWrappable;
 import uk.gov.companieshouse.ordernotification.config.EmailConfiguration;
 import uk.gov.companieshouse.ordernotification.exception.MappingException;
-import uk.gov.companieshouse.ordernotification.mapping.DateGenerator;
-import uk.gov.companieshouse.ordernotification.mapping.OrderNotificationDataConvertable;
-import uk.gov.companieshouse.ordernotification.mapping.OrderNotificationEmailDataBuilderFactory;
-import uk.gov.companieshouse.ordernotification.mapping.OrdersApiDetailsMapper;
-import uk.gov.companieshouse.ordernotification.mapping.SummaryEmailDataDirector;
 import uk.gov.companieshouse.ordernotification.model.EmailSend;
 import uk.gov.companieshouse.ordernotification.model.OrderNotificationEmailData;
 
@@ -71,7 +66,7 @@ class OrdersApiDetailsMapperTest {
         expected.setMessageType("type");
         expected.setCreatedAt("10/08/2022");
 
-        when(ordersApiWrapper.getOrdersApi()).thenReturn(ordersApi);
+        when(ordersApiWrapper.ordersApi()).thenReturn(ordersApi);
         when(config.getSenderAddress()).thenReturn("address");
         when(objectMapper.writeValueAsString(emailData)).thenReturn("email data json");
         when(config.getMessageId()).thenReturn("id");
@@ -94,7 +89,7 @@ class OrdersApiDetailsMapperTest {
     @Test
     void testMapToEmailSendFailure() {
         // given
-        when(ordersApiWrapper.getOrdersApi()).thenReturn(ordersApi);
+        when(ordersApiWrapper.ordersApi()).thenReturn(ordersApi);
         when(objectMapper.writeValueAsString(any())).thenThrow(JacksonException.class);
         when(ordersApi.getReference()).thenReturn("12345");
         when(factory.newDirector(converter)).thenReturn(director);

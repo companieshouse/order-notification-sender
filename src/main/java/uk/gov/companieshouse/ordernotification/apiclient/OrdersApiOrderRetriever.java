@@ -16,6 +16,8 @@ import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.api.model.order.OrdersApi;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
+import uk.gov.companieshouse.ordernotification.exception.OrdersResponseException;
+import uk.gov.companieshouse.ordernotification.exception.OrdersServiceException;
 import uk.gov.companieshouse.ordernotification.logging.DataMapHolder;
 
 /**

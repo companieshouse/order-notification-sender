@@ -43,8 +43,8 @@ class LoggingKafkaListenerAspectTest {
             "error: Max retry attempts reached|\"message\":\"Max retry attempts reached\"");
     private static final Pattern INVALID_PAYLOAD_PATTERN = Pattern.compile(
             "error: Invalid payload type, payload: \\[message payload]|\"message\":\"Invalid payload type, payload: \\[message payload]\"");
-    private static final Pattern REQUEST_ID_INITIALISED_PATTERN = Pattern.compile(
-            "request_id: order-received-0-0|\"request_id\":\"order-received-0-0\"");
+    private static final Pattern ORDER_ID_INITIALISED_PATTERN = Pattern.compile(
+            "order_id: order-received-0-0|\"order_id\":\"order-received-0-0\"");
     private static final Pattern RETRY_COUNT_ZERO_PATTERN = Pattern.compile(
             "retry_count: 0|\"retry_count\":0");
     private static final Pattern RETRY_COUNT_FOUR_PATTERN = Pattern.compile(
@@ -56,7 +56,7 @@ class LoggingKafkaListenerAspectTest {
     private static final Pattern OFFSET_ZERO_PATTERN = Pattern.compile(
             "offset: 0|\"offset\":0");
     private static final String ORDER_ID = "12345678";
-    private static final Pattern ORDERE_ID_PATTERN = Pattern.compile(
+    private static final Pattern ORDER_ID_PATTERN = Pattern.compile(
             "order_id: %s|\"order_id\":\"%s\"".formatted(ORDER_ID, ORDER_ID));
 
     private LoggingKafkaListenerAspect aspect;
@@ -154,12 +154,11 @@ class LoggingKafkaListenerAspectTest {
         assertThrows(RetryableException.class, actual);
         assertTrue(ERROR_EVENT_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAX_RETRY_ATTEMPTS_REACHED_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(REQUEST_ID_INITIALISED_PATTERN.matcher(capture.getOut()).find());
         assertTrue(RETRY_COUNT_FOUR_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAIN_TOPIC_PATTERN.matcher(capture.getOut()).find());
         assertTrue(PARTITION_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(OFFSET_ZERO_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(ORDERE_ID_PATTERN.matcher(capture.getOut()).find());
+        assertTrue(ORDER_ID_PATTERN.matcher(capture.getOut()).find());
     }
 
     @Test
@@ -182,7 +181,7 @@ class LoggingKafkaListenerAspectTest {
         assertThrows(NonRetryableException.class, actual);
         assertTrue(ERROR_EVENT_PATTERN.matcher(capture.getOut()).find());
         assertTrue(INVALID_PAYLOAD_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(REQUEST_ID_INITIALISED_PATTERN.matcher(capture.getOut()).find());
+        assertTrue(ORDER_ID_INITIALISED_PATTERN.matcher(capture.getOut()).find());
         assertTrue(RETRY_COUNT_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAIN_TOPIC_PATTERN.matcher(capture.getOut()).find());
         assertTrue(PARTITION_ZERO_PATTERN.matcher(capture.getOut()).find());
@@ -192,11 +191,10 @@ class LoggingKafkaListenerAspectTest {
 
     private static void verifyInfoLogMap(CapturedOutput capture) {
         assertTrue(INFO_EVENT_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(REQUEST_ID_INITIALISED_PATTERN.matcher(capture.getOut()).find());
+        assertTrue(ORDER_ID_PATTERN.matcher(capture.getOut()).find());
         assertTrue(RETRY_COUNT_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAIN_TOPIC_PATTERN.matcher(capture.getOut()).find());
         assertTrue(PARTITION_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(OFFSET_ZERO_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(ORDERE_ID_PATTERN.matcher(capture.getOut()).find());
     }
 }

@@ -15,6 +15,7 @@ import uk.gov.companieshouse.ordernotification.model.CertifiedCopy;
 
 @Component
 public class CertifiedCopyEmailDataMapper {
+
     private final Map<DeliveryTimescaleApi, String> deliveryMappings;
     private final FilingHistoryDescriptionProviderService providerService;
     private final EmailConfiguration emailConfiguration;
@@ -31,7 +32,7 @@ public class CertifiedCopyEmailDataMapper {
         CertifiedCopyItemOptionsApi itemOptions =
                 (CertifiedCopyItemOptionsApi) certifiedDocumentItem.getItemOptions();
         FilingHistoryDocumentApi filingHistoryDocumentApi =
-                itemOptions.getFilingHistoryDocuments().get(0);
+                itemOptions.getFilingHistoryDocuments().getFirst();
         return CertifiedCopy.builder()
                 .withId(certifiedDocumentItem.getId())
                 .withCompanyNumber(certifiedDocumentItem.getCompanyNumber())
@@ -44,6 +45,6 @@ public class CertifiedCopyEmailDataMapper {
                         filingHistoryDocumentApi.getFilingHistoryDescription(),
                         filingHistoryDocumentApi.getFilingHistoryDescriptionValues()))
                 .withFee("£" + filingHistoryDocumentApi.getFilingHistoryCost())
-            .build();
+                .build();
     }
 }

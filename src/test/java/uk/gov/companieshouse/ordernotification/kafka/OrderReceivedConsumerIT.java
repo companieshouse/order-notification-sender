@@ -1,4 +1,3 @@
-
 package uk.gov.companieshouse.ordernotification.kafka;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -27,8 +26,8 @@ import uk.gov.companieshouse.orders.OrderReceived;
 
 @SpringBootTest
 @Import({KafkaConfig.class, TestKafkaConfig.class})
-@TestPropertySource(locations = "classpath:application-stubbed.properties")
-class OrderReceivedConsumerIT extends AbstractKafkaIT{
+@TestPropertySource(locations = "classpath:application.properties")
+class OrderReceivedConsumerIT extends AbstractKafkaIT {
 
     private static int orderId = 123456;
 

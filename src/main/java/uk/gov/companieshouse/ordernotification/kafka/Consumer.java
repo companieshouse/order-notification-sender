@@ -14,7 +14,7 @@ public class Consumer {
     private final MessageFlags messageFlags;
 
     public Consumer(OrderNotificationSenderService orderNotificationSenderService, MessageFlags messageFlags) {
-        this.orderNotificationSenderService = orderNotificationSenderService ;
+        this.orderNotificationSenderService = orderNotificationSenderService;
         this.messageFlags = messageFlags;
     }
 

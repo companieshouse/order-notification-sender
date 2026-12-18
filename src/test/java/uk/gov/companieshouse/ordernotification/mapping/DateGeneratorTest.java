@@ -1,11 +1,9 @@
 package uk.gov.companieshouse.ordernotification.mapping;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.time.LocalDateTime;
-import uk.gov.companieshouse.ordernotification.mapping.DateGenerator;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.junit.jupiter.api.Test;
 
 class DateGeneratorTest {
 
