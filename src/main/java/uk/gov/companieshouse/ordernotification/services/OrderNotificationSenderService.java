@@ -44,7 +44,6 @@ public class OrderNotificationSenderService  {
      * enriching the notification then a failure event will be published.
      *
      */
-    @EventListener
     public void processMessage(final OrderReceived orderReceived) {
 
         try {
