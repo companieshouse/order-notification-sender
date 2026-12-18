@@ -45,6 +45,7 @@ abstract class AbstractKafkaIT {
         registry.add("kafka.bootstrap-servers", kafka::getBootstrapServers);
         registry.add("chs.kafka.api.url", () -> "http://localhost:18089");
         registry.add("internal.private.api.url", () -> "http://localhost:18089");
+        registry.add("internal.api.url", () -> "http://localhost:18089");
         registry.add("internal.api-url", () -> "http://localhost:18089");
         registry.add("kafka.consumer.retry.max-attempts", () -> 5);
         registry.add("kafka.consumer.retry.backoff-delay", () -> 100);
