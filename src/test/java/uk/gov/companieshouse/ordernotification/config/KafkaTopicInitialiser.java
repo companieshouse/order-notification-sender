@@ -9,12 +9,12 @@ import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.kafka.ConfluentKafkaContainer;
 
 @Component
 public class KafkaTopicInitialiser implements InitializingBean {
 
-    private KafkaContainer kafka;
+    private ConfluentKafkaContainer kafka;
     private KafkaTopics kafkaTopics;
 
     @Override
@@ -30,7 +30,7 @@ public class KafkaTopicInitialiser implements InitializingBean {
     }
 
     @Autowired
-    public void setKafka(KafkaContainer kafka) {
+    public void setKafka(ConfluentKafkaContainer kafka) {
         this.kafka = kafka;
     }
 

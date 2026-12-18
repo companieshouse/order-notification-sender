@@ -30,8 +30,7 @@ import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.test.utils.ContainerTestUtils;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.context.DynamicPropertyRegistrar;
-import org.testcontainers.kafka.KafkaContainer;
-import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.kafka.ConfluentKafkaContainer;
 import uk.gov.companieshouse.itemgroupprocessedsend.ItemGroupProcessedSend;
 import uk.gov.companieshouse.kafka.exceptions.SerializationException;
 import uk.gov.companieshouse.kafka.serialization.SerializerFactory;
@@ -42,16 +41,16 @@ import uk.gov.companieshouse.orders.OrderReceived;
 @TestConfiguration
 public class EmailSendSendTestConfig {
 
-    private static final DockerImageName KAFKA_IMAGE = DockerImageName.parse("apache/kafka:4.1.1");
+    private static final String KAFKA_IMAGE = "confluentinc/cp-kafka:latest";
     private static final Duration ASSIGNMENT_TIMEOUT = Duration.ofSeconds(30);
 
     @Bean(initMethod = "start", destroyMethod = "stop")
-    KafkaContainer kafkaContainer() {
-        return new KafkaContainer(KAFKA_IMAGE);
+    ConfluentKafkaContainer kafkaContainer() {
+        return new ConfluentKafkaContainer(KAFKA_IMAGE);
     }
 
     @Bean
-    DynamicPropertyRegistrar kafkaBootstrapServersProperty(KafkaContainer kafkaContainer) {
+    DynamicPropertyRegistrar kafkaBootstrapServersProperty(ConfluentKafkaContainer kafkaContainer) {
         return registry -> registry.add("spring.kafka.bootstrap-servers", kafkaContainer::getBootstrapServers);
     }
 
