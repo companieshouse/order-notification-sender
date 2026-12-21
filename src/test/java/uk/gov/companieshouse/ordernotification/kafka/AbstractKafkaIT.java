@@ -23,9 +23,9 @@ import org.testcontainers.kafka.ConfluentKafkaContainer;
 abstract class AbstractKafkaIT {
 
     protected static final String MAIN_TOPIC = "order-received";
-    protected static final String RETRY_TOPIC = "order-received-order-notification-sender-retry";
-    protected static final String ERROR_TOPIC = "order-received-order-notification-sender-error";
-    protected static final String INVALID_TOPIC = "order-received-order-notification-sender-invalid";
+    protected static final String RETRY_TOPIC = "order-received-notification-retry";
+    protected static final String ERROR_TOPIC = "order-received-notification-error";
+    protected static final String INVALID_TOPIC = "order-received-notification-invalid";
     protected static final ConfluentKafkaContainer kafka = new ConfluentKafkaContainer("confluentinc/cp-kafka:latest");
 
     static {

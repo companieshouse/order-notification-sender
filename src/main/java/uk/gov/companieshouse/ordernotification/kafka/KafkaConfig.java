@@ -67,8 +67,7 @@ public class KafkaConfig {
 
     @Bean
     public ProducerFactory<String, Object> producerFactory(MessageFlags messageFlags,
-            @Value("${kafka.consumer.topic}") String topic,
-            @Value("${kafka.consumer.group}") String groupId) {
+            @Value("${kafka.consumer.invalid.topic}") String invalidTopic) {
         return new DefaultKafkaProducerFactory<>(
                 Map.of(
                         ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaBrokers,
@@ -77,7 +76,7 @@ public class KafkaConfig {
                         ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, DelegatingByTypeSerializer.class,
                         ProducerConfig.INTERCEPTOR_CLASSES_CONFIG, InvalidMessageRouter.class.getName(),
                         "message-flags", messageFlags,
-                        "invalid-topic", "%s-%s-invalid".formatted(topic, groupId)),
+                        "invalid-topic", invalidTopic),
                 new StringSerializer(), new DelegatingByTypeSerializer(
                 Map.of(
                         byte[].class, new ByteArraySerializer(),
@@ -93,7 +92,8 @@ public class KafkaConfig {
 
     @Bean
     public RetryTopicConfiguration retryTopicConfiguration(KafkaTemplate<String, Object> template,
-            @Value("${kafka.consumer.group}") String groupId,
+            @Value("${kafka.consumer.retry.topic-suffix}") String retryTopicSuffix,
+            @Value("${kafka.consumer.error.topic-suffix}") String errorTopicSuffix,
             @Value("${kafka.consumer.retry.max-attempts}") int attempts,
             @Value("${kafka.consumer.retry.backoff-delay}") int delay) {
         return RetryTopicConfigurationBuilder
@@ -102,8 +102,8 @@ public class KafkaConfig {
                 .maxAttempts(attempts)
                 .fixedBackOff(delay)
                 .useSingleTopicForSameIntervals()
-                .retryTopicSuffix("-%s-retry".formatted(groupId))
-                .dltSuffix("-%s-error".formatted(groupId))
+                .retryTopicSuffix(retryTopicSuffix)
+                .dltSuffix(errorTopicSuffix)
                 .dltProcessingFailureStrategy(DltStrategy.FAIL_ON_ERROR)
                 .retryOn(RetryableException.class)
                 .create(template);

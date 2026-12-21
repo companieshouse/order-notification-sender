@@ -1,34 +1,72 @@
 # order-notification-sender
-Notify the user with order confirmation and status updates
 
+Consumes `order-received` Kafka messages, enriches order data from Orders API, and sends confirmation emails through CHS Kafka API.
 
-## Terraform ECS
+## What this service does
 
-### What does this code do?
+- Listens for `OrderReceived` messages.
+- Fetches order details from Orders API.
+- Maps order details into the email payload.
+- Calls CHS Kafka API `/send-email`.
+- Applies retry/non-retryable behaviour for failures and routes invalid payloads.
 
-The code present in this repository is used to define and deploy a dockerised container in AWS ECS.
-This is done by calling a [module](https://github.com/companieshouse/terraform-modules/tree/main/aws/ecs) from terraform-modules. Application specific attributes are injected and the service is then deployed using Terraform via the CICD platform 'Concourse'.
+## Prerequisites
 
+- Java 21
+- Maven 3.9+
+- Docker (for local Kafka and integration-style runs)
 
-Application specific attributes | Value                                | Description
-:---------|:-----------------------------------------------------------------------------|:-----------
-**ECS Cluster**        |{{order-service}}                                      | ECS cluster (stack) the service belongs to
-**Load balancer**      | N/A - consumer service                                            | The load balancer that sits in front of the service
-**Concourse pipeline**     |[Pipeline link](https://ci-platform.companieshouse.gov.uk/teams/team-development/pipelines/order-notification-sender) <br> [Pipeline code](https://github.com/companieshouse/ci-pipelines/blob/master/pipelines/ssplatform/team-development/order-notification-sender)                                  | Concourse pipeline link in shared services
+## Build
 
+```bash
+mvn clean compile
+```
 
-### Contributing
-- Please refer to the [ECS Development and Infrastructure Documentation](https://companieshouse.atlassian.net/wiki/spaces/DEVOPS/pages/4390649858/Copy+of+ECS+Development+and+Infrastructure+Documentation+Updated) for detailed information on the infrastructure being deployed.
+## Run locally
 
-### Testing
-- Ensure the terraform runner local plan executes without issues. For information on terraform runners please see the [Terraform Runner Quickstart guide](https://companieshouse.atlassian.net/wiki/spaces/DEVOPS/pages/1694236886/Terraform+Runner+Quickstart).
-- If you encounter any issues or have questions, reach out to the team on the **#platform** Slack channel.
+Set required environment variables, then start:
 
-### Vault Configuration Updates
-- Any secrets required for this service will be stored in Vault. For any updates to the Vault configuration, please consult with the **#platform** team and submit a workflow request.
+```bash
+export BOOTSTRAP_SERVER_URL=localhost:9092
+export CHS_API_KEY=chsApiKey
+export INTERNAL_PRIVATE_API_URL=http://localhost:8889
+export INTERNAL_API_URL=http://localhost:8889
+export EMAIL_SENDER_ADDRESS=noreply@companieshouse.gov.uk
+export DISPATCH_DAYS=10
+export CHS_URL=http://chs.local
 
-### Useful Links
-- [ECS service config dev repository](https://github.com/companieshouse/ecs-service-configs-dev)
-- [ECS service config production repository](https://github.com/companieshouse/ecs-service-configs-production)
+mvn spring-boot:run
+```
 
-### Dual Deployment creating a tag
+Health endpoint:
+
+```text
+GET /healthcheck
+```
+
+## Testing
+
+For detailed local testing scenarios and expected outcomes, see [TESTING.md](./TESTING.md).
+
+Quick commands:
+
+```bash
+mvn test
+mvn verify
+```
+
+## Key runtime configuration
+
+The service currently uses these key environment-backed properties:
+
+- Kafka: `BOOTSTRAP_SERVER_URL`, `ORDER_NOTIFICATION_TOPIC`, `GROUP_ID`, `MAX_POLL_RECORDS`, `RETRY_MAX_ATTEMPTS`, `RETRY_BACKOFF_DELAY`, `RETRY_TOPIC_SUFFIX`, `ERROR_TOPIC_SUFFIX`, `INVALID_TOPIC`, `CONCURRENT_LISTENER_INSTANCES`
+- Internal APIs: `CHS_API_KEY`, `INTERNAL_PRIVATE_API_URL`, `INTERNAL_API_URL`
+- Email/content: `EMAIL_SENDER_ADDRESS`, `DISPATCH_DAYS`, `CHS_URL`
+- Observability: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_LOG_ENABLED`
+
+## Infrastructure links
+
+- [Concourse pipeline](https://ci-platform.companieshouse.gov.uk/teams/team-development/pipelines/order-notification-sender)
+- [Pipeline definition](https://github.com/companieshouse/ci-pipelines/blob/master/pipelines/ssplatform/team-development/order-notification-sender)
+- [ECS service config (dev)](https://github.com/companieshouse/ecs-service-configs-dev)
+- [ECS service config (production)](https://github.com/companieshouse/ecs-service-configs-production)
