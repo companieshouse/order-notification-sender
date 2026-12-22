@@ -43,7 +43,7 @@ import uk.gov.companieshouse.orders.OrderReceived;
 @TestConfiguration
 public class TestConfig {
 
-    private static final String KAFKA_IMAGE = "confluentinc/cp-kafka:latest";
+    private static final String KAFKA_IMAGE = "confluentinc/cp-kafka:8.4.1";
     private static final Duration ASSIGNMENT_TIMEOUT = Duration.ofSeconds(30);
 
     @Bean(initMethod = "start", destroyMethod = "stop")
