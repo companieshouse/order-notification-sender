@@ -77,6 +77,7 @@ public class OrderNotificationSenderService {
             LOGGER.info(format("Posted '%s' type email to CHS Kafka API (AppId: %s): (Response %d)",
                     sendEmail.getMessageType(), sendEmail.getAppId(), statusCode));
         } catch (ApiErrorResponseException ex) {
+            LOGGER.error("CHS Kafka API email request failed", ex, DataMapHolder.getLogMap());
             handleErrorResponse(sendEmail, ex.getStatusCode());
         }
     }

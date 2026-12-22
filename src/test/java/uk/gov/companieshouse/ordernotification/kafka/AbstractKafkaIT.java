@@ -26,7 +26,7 @@ abstract class AbstractKafkaIT {
     protected static final String RETRY_TOPIC = "order-received-notification-retry";
     protected static final String ERROR_TOPIC = "order-received-notification-error";
     protected static final String INVALID_TOPIC = "order-received-notification-invalid";
-    protected static final ConfluentKafkaContainer kafka = new ConfluentKafkaContainer("confluentinc/cp-kafka:latest");
+    protected static final ConfluentKafkaContainer kafka = new ConfluentKafkaContainer("confluentinc/cp-kafka:8.4.1");
 
     static {
         kafka.start();
