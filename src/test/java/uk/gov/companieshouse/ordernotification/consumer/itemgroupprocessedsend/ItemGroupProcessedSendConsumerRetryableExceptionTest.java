@@ -28,8 +28,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.kafka.test.EmbeddedKafkaBroker;
-import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.messaging.Message;
 import org.springframework.test.annotation.DirtiesContext;
@@ -42,21 +40,10 @@ import uk.gov.companieshouse.ordernotification.consumer.orderreceived.RetryableE
 
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-@EmbeddedKafka(
-    topics = {"${kafka.topics.item-group-processed-send}",
-        "${kafka.topics.item-group-processed-send}-retry",
-        "${kafka.topics.item-group-processed-send}-error",
-        "${kafka.topics.item-group-processed-send}-invalid"},
-    controlledShutdown = true,
-    partitions = 1
-)
 @TestPropertySource(locations = "classpath:application-main-retryable.properties")
 @Import(ItemGroupProcessedSendTestConfig.class)
 @ExtendWith(MockitoExtension.class)
 class ItemGroupProcessedSendConsumerRetryableExceptionTest {
-
-    @Autowired
-    private EmbeddedKafkaBroker embeddedKafkaBroker;
 
     @Autowired
     private KafkaConsumer<String, ItemGroupProcessedSend> testConsumer;
@@ -80,7 +67,6 @@ class ItemGroupProcessedSendConsumerRetryableExceptionTest {
     @Test
     void testRepublishToErrorTopicThroughRetryTopics() throws InterruptedException {
         //given
-        embeddedKafkaBroker.consumeFromAllEmbeddedTopics(testConsumer);
         doThrow(RetryableErrorException.class).when(itemGroupProcessedSendHandler)
             .handleMessage(any());
 
