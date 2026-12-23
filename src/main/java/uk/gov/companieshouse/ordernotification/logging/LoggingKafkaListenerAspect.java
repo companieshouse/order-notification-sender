@@ -54,8 +54,8 @@ class LoggingKafkaListenerAspect {
             DataMapHolder.initialise("%s-%d-%d".formatted(topic, partition, offset));
 
             retryCount = Optional.ofNullable(headers.get(DEFAULT_HEADER_ATTEMPTS))
-                    .map(attempts -> ByteBuffer.wrap((byte[]) attempts).getInt())
-                    .orElse(1) - 1;
+                    .map(attempts -> ByteBuffer.wrap((byte[]) attempts).getInt() - 1)
+                    .orElseGet(() -> message.getPayload() instanceof OrderReceived order ? order.getAttempt() : 0);
 
             DataMapHolder.get()
                     .retryCount(retryCount)
