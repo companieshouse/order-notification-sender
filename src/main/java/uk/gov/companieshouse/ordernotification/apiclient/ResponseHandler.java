@@ -25,7 +25,7 @@ public class ResponseHandler {
 
     public void handle(ApiErrorResponseException ex) {
         final int statusCode = ex.getStatusCode();
-        final HttpStatus httpStatus = HttpStatus.valueOf(ex.getStatusCode());
+        final HttpStatus httpStatus = HttpStatus.resolve(statusCode);
 
         String errorMsg = API_ERROR_MESSAGE.formatted(statusCode);
         if (HttpStatus.CONFLICT.equals(httpStatus) || HttpStatus.BAD_REQUEST.equals(httpStatus)) {
