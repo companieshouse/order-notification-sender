@@ -26,7 +26,6 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHeaders;
 
-import uk.gov.companieshouse.ordernotification.exception.NonRetryableException;
 import uk.gov.companieshouse.ordernotification.exception.RetryableException;
 import uk.gov.companieshouse.orders.OrderReceived;
 
@@ -41,10 +40,8 @@ class LoggingKafkaListenerAspectTest {
             "event: error|\"event\":\"error\"");
     private static final Pattern MAX_RETRY_ATTEMPTS_REACHED_PATTERN = Pattern.compile(
             "error: Max retry attempts reached|\"message\":\"Max retry attempts reached\"");
-    private static final Pattern INVALID_PAYLOAD_PATTERN = Pattern.compile(
-            "error: Invalid payload type, payload: \\[message payload]|\"message\":\"Invalid payload type, payload: \\[message payload]\"");
-    private static final Pattern ORDER_ID_INITIALISED_PATTERN = Pattern.compile(
-            "order_id: order-received-0-0|\"order_id\":\"order-received-0-0\"");
+    private static final Pattern ORDER_ID_UNKNOWN_PATTERN = Pattern.compile(
+            "order_id: unknown|\"order_id\":\"unknown\"");
     private static final Pattern RETRY_COUNT_ZERO_PATTERN = Pattern.compile(
             "retry_count: 0|\"retry_count\":0");
     private static final Pattern RETRY_COUNT_FOUR_PATTERN = Pattern.compile(
@@ -163,7 +160,7 @@ class LoggingKafkaListenerAspectTest {
 
     @Test
     @ExtendWith(OutputCaptureExtension.class)
-    void shouldLogInfoWhenInvalidPayload(CapturedOutput capture) {
+    void shouldLogInfoWhenInvalidPayload(CapturedOutput capture) throws Throwable {
         // given
         MessageHeaders headers = new MessageHeaders(
                 Map.of(
@@ -173,15 +170,16 @@ class LoggingKafkaListenerAspectTest {
         when(joinPoint.getArgs()).thenReturn(new Object[]{invalidMessage});
         when(invalidMessage.getPayload()).thenReturn("message payload");
         when(invalidMessage.getHeaders()).thenReturn(headers);
+        when(joinPoint.proceed()).thenReturn("result");
 
         // when
-        Executable actual = () -> aspect.manageStructuredLogging(joinPoint);
+        Object actual = aspect.manageStructuredLogging(joinPoint);
 
         //then
-        assertThrows(NonRetryableException.class, actual);
-        assertTrue(ERROR_EVENT_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(INVALID_PAYLOAD_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(ORDER_ID_INITIALISED_PATTERN.matcher(capture.getOut()).find());
+        assertEquals("result", actual);
+        assertTrue(capture.getOut().contains("Processing message"));
+        assertTrue(capture.getOut().contains("Order received message processing completed"));
+        assertTrue(ORDER_ID_UNKNOWN_PATTERN.matcher(capture.getOut()).find());
         assertTrue(RETRY_COUNT_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAIN_TOPIC_PATTERN.matcher(capture.getOut()).find());
         assertTrue(PARTITION_ZERO_PATTERN.matcher(capture.getOut()).find());
