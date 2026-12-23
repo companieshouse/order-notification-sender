@@ -20,7 +20,6 @@ import org.springframework.messaging.MessageHeaders;
 import org.springframework.stereotype.Component;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
-import uk.gov.companieshouse.ordernotification.exception.NonRetryableException;
 import uk.gov.companieshouse.ordernotification.exception.RetryableException;
 import uk.gov.companieshouse.orders.OrderReceived;
 

@@ -49,14 +49,14 @@ class CertifiedCopyEmailDataMapperTest {
             .withDeliveryTimescale(DeliveryTimescaleApi.STANDARD);
 
     private static final CertifiedCopy.CertifiedCopyBuilder mappedStandardDelivery =
-            mappedBaseCertifiedCopy.clone()
+            mappedBaseCertifiedCopy.copy()
                     .withDeliveryMethod(TestConstants.MAPPED_STANDARD_DELIVERY_TEXT);
 
     private static final BaseItemBuilder expressDelivery = baseCertifiedCopy.clone()
             .withDeliveryTimescale(DeliveryTimescaleApi.SAME_DAY);
 
     private static final CertifiedCopy.CertifiedCopyBuilder mappedExpressDelivery =
-            mappedBaseCertifiedCopy.clone()
+            mappedBaseCertifiedCopy.copy()
                     .withDeliveryMethod(TestConstants.MAPPED_EXPRESS_DELIVERY_TEXT);
 
     private CertifiedCopyEmailDataMapper mapper;

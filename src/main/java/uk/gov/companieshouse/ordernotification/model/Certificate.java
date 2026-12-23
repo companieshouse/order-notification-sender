@@ -7,7 +7,7 @@ public record Certificate(String id, String companyNumber, String certificateTyp
         return new CertificateBuilder();
     }
 
-    public static class CertificateBuilder implements Cloneable {
+    public static class CertificateBuilder {
 
         private String id;
         private String certificateType;
@@ -16,13 +16,14 @@ public record Certificate(String id, String companyNumber, String certificateTyp
         private String fee;
         private Integer quantity;
 
-        @Override
-        public CertificateBuilder clone() {
-            try {
-                return (CertificateBuilder) super.clone();
-            } catch (CloneNotSupportedException e) {
-                throw new RuntimeException(e);
-            }
+        public CertificateBuilder copy() {
+            return new CertificateBuilder()
+                    .withId(id)
+                    .withCertificateType(certificateType)
+                    .withCompanyNumber(companyNumber)
+                    .withDeliveryMethod(deliveryMethod)
+                    .withFee(fee)
+                    .withQuantity(quantity);
         }
 
         public CertificateBuilder withId(String id) {

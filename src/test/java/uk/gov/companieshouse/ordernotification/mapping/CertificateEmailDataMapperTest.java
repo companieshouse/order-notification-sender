@@ -46,7 +46,7 @@ class CertificateEmailDataMapperTest {
             .withCertificateType(CertificateTypeApi.INCORPORATION_WITH_ALL_NAME_CHANGES);
 
     private static final Certificate.CertificateBuilder mappedIncorporation = mappedCertificate
-            .clone()
+            .copy()
             .withDeliveryMethod(TestConstants.MAPPED_STANDARD_DELIVERY_TEXT)
             .withCertificateType(TestConstants.MAPPED_INCORPORATION_CERTIFICATE_TYPE);
 
@@ -55,7 +55,7 @@ class CertificateEmailDataMapperTest {
             .withCertificateType(CertificateTypeApi.DISSOLUTION);
 
     private static final Certificate.CertificateBuilder mappedDissolution = mappedCertificate
-            .clone()
+            .copy()
             .withDeliveryMethod(TestConstants.MAPPED_EXPRESS_DELIVERY_TEXT)
             .withCertificateType(TestConstants.MAPPED_DISSOLUTION_CERTIFICATE_TYPE);
 

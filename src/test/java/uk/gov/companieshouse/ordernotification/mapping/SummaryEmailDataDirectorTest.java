@@ -18,7 +18,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.companieshouse.api.model.order.OrdersApi;
 import uk.gov.companieshouse.api.model.order.item.BaseItemApi;
 import uk.gov.companieshouse.ordernotification.exception.NonRetryableException;
-import uk.gov.companieshouse.ordernotification.model.OrderNotificationEmailData;
 
 @ExtendWith(MockitoExtension.class)
 class SummaryEmailDataDirectorTest {

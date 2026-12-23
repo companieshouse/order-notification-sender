@@ -7,7 +7,7 @@ public record CertifiedCopy(String id, String companyNumber, String deliveryMeth
         return new CertifiedCopyBuilder();
     }
 
-    public static class CertifiedCopyBuilder implements Cloneable {
+    public static class CertifiedCopyBuilder {
 
         private String id;
         private String companyNumber;
@@ -17,13 +17,15 @@ public record CertifiedCopy(String id, String companyNumber, String deliveryMeth
         private String description;
         private String fee;
 
-        @Override
-        public CertifiedCopyBuilder clone() {
-            try {
-                return (CertifiedCopyBuilder) super.clone();
-            } catch (CloneNotSupportedException e) {
-                throw new RuntimeException(e);
-            }
+        public CertifiedCopyBuilder copy() {
+            return new CertifiedCopyBuilder()
+                    .withId(id)
+                    .withCompanyNumber(companyNumber)
+                    .withDeliveryMethod(deliveryMethod)
+                    .withDateFiled(dateFiled)
+                    .withType(type)
+                    .withDescription(description)
+                    .withFee(fee);
         }
 
         public CertifiedCopyBuilder withId(String id) {
