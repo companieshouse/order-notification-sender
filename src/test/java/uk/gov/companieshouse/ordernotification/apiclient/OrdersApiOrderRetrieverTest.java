@@ -96,4 +96,13 @@ class OrdersApiOrderRetrieverTest {
 
         assertEquals("Unrecognised uri pattern: ://bad-uri", ex.getMessage());
     }
+
+    @Test
+    void shouldThrowOrdersServiceExceptionWhenOrderUriPathIsBlank() {
+        OrdersServiceException ex = assertThrows(
+                OrdersServiceException.class,
+                () -> serviceUnderTest.getOrderData("https://api.example.com"));
+
+        assertEquals("Unrecognised uri pattern: https://api.example.com", ex.getMessage());
+    }
 }

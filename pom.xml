@@ -24,7 +24,7 @@
         <private-api-sdk-java.version>7.2.58</private-api-sdk-java.version>
         <!--External-->
         <kafka-clients.version>4.4.0</kafka-clients.version>
-        <spring.boot.version>4.2.0</spring.boot.version>
+        <spring.boot.version>4.2.1</spring.boot.version>
         <!--Test-->
         <org.hamcrest.version>3.0</org.hamcrest.version>
         <wiremock.version>3.13.3</wiremock.version>
@@ -41,27 +41,9 @@
         <sonar.exclusions>
             **/config/ApplicationConfig.java,
             **/config/EmailConfiguration.java,
-            **/config/EmailDataConfiguration.java,
-            **/emailsender/EmailSend.java,
-            **/emailsender/EmailSendFailedEvent.java,
-            **/emailsender/NonRetryableFailureException.java,
-            **/emailsender/SendEmailEvent.java,
-            **/emailsendmodel/CertificateAppointmentDetailsModel.java,
-            **/emailsendmodel/CertificateOrderNotificationModel.java,
-            **/emailsendmodel/DeliveryMethodTuple.java,
-            **/emailsendmodel/DocumentOrderNotificationModel.java,
-            **/emailsendmodel/FilingHistoryDetailsModel.java,
-            **/emailsendmodel/MappingException.java,
-            **/emailsendmodel/MissingImageOrderNotificationModel.java,
-            **/emailsendmodel/OrderModel.java,
-            **/errorhandler/ErrorHandlingFailureException.java,
-            **/ordernotificationsender/OrderEnrichmentFailedEvent.java,
-            **/ordernotificationsender/SendOrderNotificationEvent.java,
-            **/orders/service/OrdersResponseException.java,
-            **/orders/service/OrdersServiceException.java,
-            **/ordersconsumer/RetryableErrorException.java,
+            **/model/*.java,
             **/OrderNotificationApplication.java
-        </sonar.exclusions>
+         </sonar.exclusions>
     </properties>
     <dependencyManagement>
         <dependencies>

@@ -187,6 +187,46 @@ class LoggingKafkaListenerAspectTest {
         assertFalse(capture.getOut().contains("transaction_id"));
     }
 
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void shouldLogErrorWhenOrderUriIsNull(CapturedOutput capture) throws Throwable {
+        MessageHeaders headers = new MessageHeaders(
+                Map.of(
+                        RECEIVED_TOPIC, TOPIC,
+                        RECEIVED_PARTITION, 0,
+                        OFFSET, 0L));
+        when(message.getHeaders()).thenReturn(headers);
+        when(joinPoint.getArgs()).thenReturn(new Object[]{message});
+        when(message.getPayload()).thenReturn(orderReceived);
+        when(orderReceived.getOrderUri()).thenReturn(null);
+        when(joinPoint.proceed()).thenReturn("result");
+
+        Object actual = aspect.manageStructuredLogging(joinPoint);
+
+        assertEquals("result", actual);
+        assertTrue(capture.getOut().contains("Order URI is null or blank"));
+        assertTrue(ORDER_ID_UNKNOWN_PATTERN.matcher(capture.getOut()).find());
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void shouldLogErrorWhenOrderUriPathIsInvalid(CapturedOutput capture) throws Throwable {
+        MessageHeaders headers = new MessageHeaders(
+                Map.of(
+                        RECEIVED_TOPIC, TOPIC,
+                        RECEIVED_PARTITION, 0,
+                        OFFSET, 0L));
+        when(message.getHeaders()).thenReturn(headers);
+        when(joinPoint.getArgs()).thenReturn(new Object[]{message});
+        when(message.getPayload()).thenReturn(orderReceived);
+        when(orderReceived.getOrderUri()).thenReturn("http://localhost:8889/not-orders/12345678");
+
+        Executable actual = () -> aspect.manageStructuredLogging(joinPoint);
+
+        assertThrows(IllegalStateException.class, actual);
+        assertTrue(capture.getOut().contains("Invalid order URI path: http://localhost:8889/not-orders/12345678"));
+    }
+
     private static void verifyInfoLogMap(CapturedOutput capture) {
         assertTrue(INFO_EVENT_PATTERN.matcher(capture.getOut()).find());
         assertTrue(ORDER_ID_PATTERN.matcher(capture.getOut()).find());
