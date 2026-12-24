@@ -9,7 +9,6 @@ import static uk.gov.companieshouse.ordernotification.OrderNotificationApplicati
 import java.net.URI;
 import java.nio.ByteBuffer;
 import java.util.Optional;
-
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -19,12 +18,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHeaders;
 import org.springframework.stereotype.Component;
-
-import uk.gov.companieshouse.filing.processed.FilingProcessed;
-import uk.gov.companieshouse.ordernotification.exception.NonRetryableException;
-import uk.gov.companieshouse.ordernotification.exception.RetryableException;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
+import uk.gov.companieshouse.ordernotification.exception.RetryableException;
 import uk.gov.companieshouse.orders.OrderReceived;
 
 @Component
@@ -57,8 +53,8 @@ class LoggingKafkaListenerAspect {
             DataMapHolder.initialise("%s-%d-%d".formatted(topic, partition, offset));
 
             retryCount = Optional.ofNullable(headers.get(DEFAULT_HEADER_ATTEMPTS))
-                    .map(attempts -> ByteBuffer.wrap((byte[]) attempts).getInt())
-                    .orElse(1) - 1;
+                    .map(attempts -> ByteBuffer.wrap((byte[]) attempts).getInt() - 1)
+                    .orElseGet(() -> message.getPayload() instanceof OrderReceived order ? order.getAttempt() : 0);
 
             DataMapHolder.get()
                     .retryCount(retryCount)
@@ -93,27 +89,25 @@ class LoggingKafkaListenerAspect {
     }
 
     private String extractOrderId(final Object payload) {
-        if (!(payload instanceof OrderReceived data)) {
-            String errorMessage = "Invalid payload type, payload: [%s]".formatted(String.valueOf(payload));
-            LOGGER.error(errorMessage, DataMapHolder.getLogMap());
-            throw new NonRetryableException(errorMessage);
+        String orderId = "unknown";
+
+        if ((payload instanceof OrderReceived data)) {
+            final String orderUri = data.getOrderUri();
+            if (orderUri != null) {
+                final String path = URI.create(orderUri).getPath();
+                final Matcher matcher = ORDER_URI_PATTERN.matcher(path);
+                if (!matcher.matches()) {
+                    String errorMessage = "Invalid order URI path: " + orderUri;
+                    LOGGER.error(errorMessage, DataMapHolder.getLogMap());
+                }
+                orderId = matcher.group(1);
+            } else {
+                String errorMessage = "Order URI is null or blank";
+                LOGGER.error(errorMessage, DataMapHolder.getLogMap());
+            }
         }
 
-        final String orderUri = data.getOrderUri();
-        if (orderUri == null || orderUri.isBlank()) {
-            String errorMessage ="Order URI is null or blank";
-            LOGGER.error(errorMessage, DataMapHolder.getLogMap());
-            throw new NonRetryableException(errorMessage);
-        }
-
-        final String path = URI.create(orderUri).getPath();
-        final Matcher matcher = ORDER_URI_PATTERN.matcher(path);
-        if (!matcher.matches()) {
-            String errorMessage = "Invalid order URI path: " + orderUri;
-            LOGGER.error(errorMessage, DataMapHolder.getLogMap());
-            throw new NonRetryableException(errorMessage);
-        }
-
-        return matcher.group(1);
+        return orderId;
     }
+
 }

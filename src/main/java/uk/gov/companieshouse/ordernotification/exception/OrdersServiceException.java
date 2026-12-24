@@ -1,4 +1,4 @@
-package uk.gov.companieshouse.ordernotification.apiclient;
+package uk.gov.companieshouse.ordernotification.exception;
 
 /**
  * Raised if an unrecoverable error occurs when trying to fetch an order resource.

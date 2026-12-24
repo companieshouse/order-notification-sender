@@ -22,10 +22,6 @@ import uk.gov.companieshouse.api.model.order.item.DeliveryTimescaleApi;
 import uk.gov.companieshouse.api.model.order.item.MissingImageDeliveryApi;
 import uk.gov.companieshouse.ordernotification.config.EmailConfiguration;
 import uk.gov.companieshouse.ordernotification.fixtures.TestConstants;
-import uk.gov.companieshouse.ordernotification.mapping.CertificateEmailDataMapper;
-import uk.gov.companieshouse.ordernotification.mapping.CertifiedCopyEmailDataMapper;
-import uk.gov.companieshouse.ordernotification.mapping.MissingImageDeliveryEmailDataMapper;
-import uk.gov.companieshouse.ordernotification.mapping.OrderNotificationEmailDataConverter;
 import uk.gov.companieshouse.ordernotification.model.Certificate;
 import uk.gov.companieshouse.ordernotification.model.CertifiedCopy;
 import uk.gov.companieshouse.ordernotification.model.DeliveryDetails;
@@ -37,8 +33,6 @@ import uk.gov.companieshouse.ordernotification.model.PaymentDetails;
 class OrderNotificationEmailDataConverterTest {
 
     private OrderNotificationEmailDataConverter converter;
-
-    private OrderNotificationEmailData emailData;
 
     @Mock
     private CertificateEmailDataMapper certificateEmailDataMapper;
@@ -87,7 +81,7 @@ class OrderNotificationEmailDataConverterTest {
 
     @BeforeEach
     void setup() {
-        emailData = new OrderNotificationEmailData();
+        OrderNotificationEmailData emailData = new OrderNotificationEmailData();
         converter = new OrderNotificationEmailDataConverter(emailData, certificateEmailDataMapper,
                 certifiedCopyEmailDataMapper, missingImageDeliveryEmailDataMapper, emailConfiguration);
     }

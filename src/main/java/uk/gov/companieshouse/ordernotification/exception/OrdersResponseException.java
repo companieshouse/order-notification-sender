@@ -1,7 +1,6 @@
-package uk.gov.companieshouse.ordernotification.apiclient;
+package uk.gov.companieshouse.ordernotification.exception;
 
 import uk.gov.companieshouse.api.error.ApiErrorResponseException;
-import uk.gov.companieshouse.ordernotification.exception.RetryableException;
 
 /**
  * Raised if an error occurs when fetching an order resource.

@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,31 +39,31 @@ public class FilingHistoryDescriptionProviderService {
     }
 
     /**
-     * Fetches the specified key from the filing history enumerations and replaces the variables
-     * with the ones in the filingHistoryDescriptionValues. It strips out all asterisks in description.
-     * If descriptionKey is null, null is returned. If the descriptionKey is not found in the filing history
-     * enumeration, the provided descriptionKey is returned. If filingHistoryDescriptionValues is null the
-     * description found in filing history enumeration is returned (if available).
-     * @param descriptionKey the key to fetch from the filing history enumerations
+     * Fetches the specified key from the filing history enumerations and replaces the variables with the ones in the
+     * filingHistoryDescriptionValues. It strips out all asterisks in description. If descriptionKey is null, null is returned. If
+     * the descriptionKey is not found in the filing history enumeration, the provided descriptionKey is returned. If
+     * filingHistoryDescriptionValues is null the description found in filing history enumeration is returned (if available).
+     *
+     * @param descriptionKey                 the key to fetch from the filing history enumerations
      * @param filingHistoryDescriptionValues the map of the description values to replace in the description
      * @return the formatted filing history description
      */
     public String mapFilingHistoryDescription(String descriptionKey, Map<String, Object> filingHistoryDescriptionValues) {
-        if(filingHistoryDescriptions == null) {
+        if (filingHistoryDescriptions.isEmpty()) {
             return null;
         }
         String description = getFilingHistoryDescriptionWithKey(descriptionKey);
-        if(filingHistoryDescriptionValues == null){
+        if (filingHistoryDescriptionValues == null) {
             return description == null ? null : description.replace("*", "");
-        } else if(filingHistoryDescriptionValues.containsKey(FILING_HISTORY_DESCRIPTION_KEY)) {
+        } else if (filingHistoryDescriptionValues.containsKey(FILING_HISTORY_DESCRIPTION_KEY)) {
             return (String) filingHistoryDescriptionValues.get(FILING_HISTORY_DESCRIPTION_KEY);
         } else {
             final StringBuilder sb = new StringBuilder(description);
             replaceAll(sb, "*", "");
-            filingHistoryDescriptionValues.forEach((k,v)-> {
-                if(v instanceof String) {
-                    String value = k.contains("date") ? reformatActionDate((String) v) : (String) v;
-                    replaceAll(sb, "{" + k + "}", value);
+            filingHistoryDescriptionValues.forEach((key, value) -> {
+                if (value instanceof String stringValue) {
+                    replaceAll(sb, "{" + key + "}", key.contains("date") ? reformatActionDate(stringValue) : stringValue
+                    );
                 }
             });
             return sb.toString();
@@ -75,21 +76,21 @@ public class FilingHistoryDescriptionProviderService {
             Map<String, Object> logMap = new HashMap<>();
             logMap.put(LOG_MESSAGE_FILE_KEY, filingHistoryDescriptionKey);
             LOGGER.error("Orders descriptions file not found", logMap);
-            return null;
+            return Collections.emptyMap();
         }
         Map<String, String> filingHistoryDescriptionsLocal = new HashMap<>();
-        try(final InputStream inputStream = getClass().getClassLoader().getResourceAsStream(filingHistoryDescriptionKey)) {
+        try (final InputStream inputStream = getClass().getClassLoader().getResourceAsStream(filingHistoryDescriptionKey)) {
             final Yaml yaml = new Yaml();
             final Map<String, Object> filingHistoryDescriptionsRoot = yaml.load(inputStream);
-            Map<?, ?> out = (Map<?, ?>)filingHistoryDescriptionsRoot.get(FILING_HISTORY_DESCRIPTION_KEY);
+            Map<?, ?> out = (Map<?, ?>) filingHistoryDescriptionsRoot.get(FILING_HISTORY_DESCRIPTION_KEY);
             if (out == null) {
                 Map<String, Object> logMap = new HashMap<>();
                 logMap.put(DESCRIPTION_LOG_KEY, FILING_HISTORY_DESCRIPTION_KEY);
                 LOGGER.error("Filing History descriptions file not found", logMap);
-                return null;
+                return Collections.emptyMap();
             } else {
-                for(Map.Entry<?, ?> entry : out.entrySet()) {
-                    filingHistoryDescriptionsLocal.put((String)entry.getKey(), (String)entry.getValue());
+                for (Map.Entry<?, ?> entry : out.entrySet()) {
+                    filingHistoryDescriptionsLocal.put((String) entry.getKey(), (String) entry.getValue());
                 }
             }
         } catch (IOException ioe) {
@@ -104,6 +105,7 @@ public class FilingHistoryDescriptionProviderService {
 
     /**
      * Reformats an action date string such as "2009-08-23" as "23 August 2009".
+     *
      * @param actionDate the action date as reported from the filing history
      * @return the same date rendered for display purposes
      */
@@ -114,9 +116,10 @@ public class FilingHistoryDescriptionProviderService {
 
     /**
      * Replaces a specified String in a StringBuilder
+     *
      * @param builder the StringBuilder
-     * @param from the String you want to replace
-     * @param to the String you want it to be replaced by
+     * @param from    the String you want to replace
+     * @param to      the String you want it to be replaced by
      */
     private void replaceAll(StringBuilder builder, String from, String to) {
         int index = builder.indexOf(from);

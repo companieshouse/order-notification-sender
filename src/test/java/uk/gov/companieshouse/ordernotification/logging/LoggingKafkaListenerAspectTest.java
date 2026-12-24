@@ -26,7 +26,6 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHeaders;
 
-import uk.gov.companieshouse.ordernotification.exception.NonRetryableException;
 import uk.gov.companieshouse.ordernotification.exception.RetryableException;
 import uk.gov.companieshouse.orders.OrderReceived;
 
@@ -41,10 +40,8 @@ class LoggingKafkaListenerAspectTest {
             "event: error|\"event\":\"error\"");
     private static final Pattern MAX_RETRY_ATTEMPTS_REACHED_PATTERN = Pattern.compile(
             "error: Max retry attempts reached|\"message\":\"Max retry attempts reached\"");
-    private static final Pattern INVALID_PAYLOAD_PATTERN = Pattern.compile(
-            "error: Invalid payload type, payload: \\[message payload]|\"message\":\"Invalid payload type, payload: \\[message payload]\"");
-    private static final Pattern REQUEST_ID_INITIALISED_PATTERN = Pattern.compile(
-            "request_id: order-received-0-0|\"request_id\":\"order-received-0-0\"");
+    private static final Pattern ORDER_ID_UNKNOWN_PATTERN = Pattern.compile(
+            "order_id: unknown|\"order_id\":\"unknown\"");
     private static final Pattern RETRY_COUNT_ZERO_PATTERN = Pattern.compile(
             "retry_count: 0|\"retry_count\":0");
     private static final Pattern RETRY_COUNT_FOUR_PATTERN = Pattern.compile(
@@ -56,7 +53,7 @@ class LoggingKafkaListenerAspectTest {
     private static final Pattern OFFSET_ZERO_PATTERN = Pattern.compile(
             "offset: 0|\"offset\":0");
     private static final String ORDER_ID = "12345678";
-    private static final Pattern ORDERE_ID_PATTERN = Pattern.compile(
+    private static final Pattern ORDER_ID_PATTERN = Pattern.compile(
             "order_id: %s|\"order_id\":\"%s\"".formatted(ORDER_ID, ORDER_ID));
 
     private LoggingKafkaListenerAspect aspect;
@@ -154,17 +151,16 @@ class LoggingKafkaListenerAspectTest {
         assertThrows(RetryableException.class, actual);
         assertTrue(ERROR_EVENT_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAX_RETRY_ATTEMPTS_REACHED_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(REQUEST_ID_INITIALISED_PATTERN.matcher(capture.getOut()).find());
         assertTrue(RETRY_COUNT_FOUR_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAIN_TOPIC_PATTERN.matcher(capture.getOut()).find());
         assertTrue(PARTITION_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(OFFSET_ZERO_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(ORDERE_ID_PATTERN.matcher(capture.getOut()).find());
+        assertTrue(ORDER_ID_PATTERN.matcher(capture.getOut()).find());
     }
 
     @Test
     @ExtendWith(OutputCaptureExtension.class)
-    void shouldLogInfoWhenInvalidPayload(CapturedOutput capture) {
+    void shouldLogInfoWhenInvalidPayload(CapturedOutput capture) throws Throwable {
         // given
         MessageHeaders headers = new MessageHeaders(
                 Map.of(
@@ -174,15 +170,16 @@ class LoggingKafkaListenerAspectTest {
         when(joinPoint.getArgs()).thenReturn(new Object[]{invalidMessage});
         when(invalidMessage.getPayload()).thenReturn("message payload");
         when(invalidMessage.getHeaders()).thenReturn(headers);
+        when(joinPoint.proceed()).thenReturn("result");
 
         // when
-        Executable actual = () -> aspect.manageStructuredLogging(joinPoint);
+        Object actual = aspect.manageStructuredLogging(joinPoint);
 
         //then
-        assertThrows(NonRetryableException.class, actual);
-        assertTrue(ERROR_EVENT_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(INVALID_PAYLOAD_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(REQUEST_ID_INITIALISED_PATTERN.matcher(capture.getOut()).find());
+        assertEquals("result", actual);
+        assertTrue(capture.getOut().contains("Processing message"));
+        assertTrue(capture.getOut().contains("Order received message processing completed"));
+        assertTrue(ORDER_ID_UNKNOWN_PATTERN.matcher(capture.getOut()).find());
         assertTrue(RETRY_COUNT_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAIN_TOPIC_PATTERN.matcher(capture.getOut()).find());
         assertTrue(PARTITION_ZERO_PATTERN.matcher(capture.getOut()).find());
@@ -190,13 +187,52 @@ class LoggingKafkaListenerAspectTest {
         assertFalse(capture.getOut().contains("transaction_id"));
     }
 
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void shouldLogErrorWhenOrderUriIsNull(CapturedOutput capture) throws Throwable {
+        MessageHeaders headers = new MessageHeaders(
+                Map.of(
+                        RECEIVED_TOPIC, TOPIC,
+                        RECEIVED_PARTITION, 0,
+                        OFFSET, 0L));
+        when(message.getHeaders()).thenReturn(headers);
+        when(joinPoint.getArgs()).thenReturn(new Object[]{message});
+        when(message.getPayload()).thenReturn(orderReceived);
+        when(orderReceived.getOrderUri()).thenReturn(null);
+        when(joinPoint.proceed()).thenReturn("result");
+
+        Object actual = aspect.manageStructuredLogging(joinPoint);
+
+        assertEquals("result", actual);
+        assertTrue(capture.getOut().contains("Order URI is null or blank"));
+        assertTrue(ORDER_ID_UNKNOWN_PATTERN.matcher(capture.getOut()).find());
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void shouldLogErrorWhenOrderUriPathIsInvalid(CapturedOutput capture) throws Throwable {
+        MessageHeaders headers = new MessageHeaders(
+                Map.of(
+                        RECEIVED_TOPIC, TOPIC,
+                        RECEIVED_PARTITION, 0,
+                        OFFSET, 0L));
+        when(message.getHeaders()).thenReturn(headers);
+        when(joinPoint.getArgs()).thenReturn(new Object[]{message});
+        when(message.getPayload()).thenReturn(orderReceived);
+        when(orderReceived.getOrderUri()).thenReturn("http://localhost:8889/not-orders/12345678");
+
+        Executable actual = () -> aspect.manageStructuredLogging(joinPoint);
+
+        assertThrows(IllegalStateException.class, actual);
+        assertTrue(capture.getOut().contains("Invalid order URI path: http://localhost:8889/not-orders/12345678"));
+    }
+
     private static void verifyInfoLogMap(CapturedOutput capture) {
         assertTrue(INFO_EVENT_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(REQUEST_ID_INITIALISED_PATTERN.matcher(capture.getOut()).find());
+        assertTrue(ORDER_ID_PATTERN.matcher(capture.getOut()).find());
         assertTrue(RETRY_COUNT_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(MAIN_TOPIC_PATTERN.matcher(capture.getOut()).find());
         assertTrue(PARTITION_ZERO_PATTERN.matcher(capture.getOut()).find());
         assertTrue(OFFSET_ZERO_PATTERN.matcher(capture.getOut()).find());
-        assertTrue(ORDERE_ID_PATTERN.matcher(capture.getOut()).find());
     }
 }

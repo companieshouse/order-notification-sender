@@ -47,7 +47,7 @@ public class OrdersApiDetailsMapper {
             return buildEmail(converter, config);
         } catch (JacksonException e) {
             throw new MappingException(
-                    "Failed to map order: " + ordersApiWrappable.getOrdersApi().getReference(), e);
+                    "Failed to map order: " + ordersApiWrappable.ordersApi().getReference(), e);
         }
     }
 
@@ -66,6 +66,6 @@ public class OrdersApiDetailsMapper {
 
     private void mapDirector(final OrdersApiWrappable ordersApiWrappable, final OrderNotificationDataConvertable converter) {
         SummaryEmailDataDirector director = factory.newDirector(converter);
-        director.map(ordersApiWrappable.getOrdersApi());
+        director.map(ordersApiWrappable.ordersApi());
     }
 }

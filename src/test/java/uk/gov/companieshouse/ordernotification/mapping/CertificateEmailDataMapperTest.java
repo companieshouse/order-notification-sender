@@ -23,8 +23,6 @@ import uk.gov.companieshouse.api.model.order.item.CertificateItemOptionsApi;
 import uk.gov.companieshouse.api.model.order.item.CertificateTypeApi;
 import uk.gov.companieshouse.api.model.order.item.DeliveryTimescaleApi;
 import uk.gov.companieshouse.ordernotification.fixtures.TestConstants;
-import uk.gov.companieshouse.ordernotification.mapping.CertificateEmailDataMapper;
-import uk.gov.companieshouse.ordernotification.mapping.CertificateTypeMapper;
 import uk.gov.companieshouse.ordernotification.model.Certificate;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,19 +35,18 @@ class CertificateEmailDataMapperTest {
             .withQuantity(TestConstants.QUANTITY);
 
 
-
     private static final Certificate.CertificateBuilder mappedCertificate = Certificate.builder()
             .withId(TestConstants.CERTIFICATE_ID)
             .withCompanyNumber(TestConstants.COMPANY_NUMBER)
             .withFee(TestConstants.ORDER_VIEW)
-             .withQuantity(TestConstants.QUANTITY);
+            .withQuantity(TestConstants.QUANTITY);
 
     private static final ItemBuilder incorporation = standardCertificate.clone()
             .withDeliveryTimescale(DeliveryTimescaleApi.STANDARD)
             .withCertificateType(CertificateTypeApi.INCORPORATION_WITH_ALL_NAME_CHANGES);
 
     private static final Certificate.CertificateBuilder mappedIncorporation = mappedCertificate
-            .clone()
+            .copy()
             .withDeliveryMethod(TestConstants.MAPPED_STANDARD_DELIVERY_TEXT)
             .withCertificateType(TestConstants.MAPPED_INCORPORATION_CERTIFICATE_TYPE);
 
@@ -58,7 +55,7 @@ class CertificateEmailDataMapperTest {
             .withCertificateType(CertificateTypeApi.DISSOLUTION);
 
     private static final Certificate.CertificateBuilder mappedDissolution = mappedCertificate
-            .clone()
+            .copy()
             .withDeliveryMethod(TestConstants.MAPPED_EXPRESS_DELIVERY_TEXT)
             .withCertificateType(TestConstants.MAPPED_DISSOLUTION_CERTIFICATE_TYPE);
 
@@ -83,7 +80,7 @@ class CertificateEmailDataMapperTest {
         BaseItemApi input = expectationsBuilder.buildItem();
         CertificateItemOptionsApi itemOptions = (CertificateItemOptionsApi) input.getItemOptions();
         Certificate expected = expectationsBuilder.buildCertificate();
-        when(typeMapper.mapCertificateType(any())).thenReturn(expected.getCertificateType());
+        when(typeMapper.mapCertificateType(any())).thenReturn(expected.certificateType());
 
         // when
         Certificate actual = mapper.map(input);
@@ -95,8 +92,10 @@ class CertificateEmailDataMapperTest {
 
     static Stream<Arguments> getArguments() {
         return Stream.of(
-                Arguments.of("Map certificate of incorporation with standard delivery", expectationsBuilder(incorporation, mappedIncorporation)),
-                Arguments.of("Map certificate of dissolution with express delivery", expectationsBuilder(dissolution, mappedDissolution))
+                Arguments.of("Map certificate of incorporation with standard delivery",
+                        expectationsBuilder(incorporation, mappedIncorporation)),
+                Arguments.of("Map certificate of dissolution with express delivery",
+                        expectationsBuilder(dissolution, mappedDissolution))
         );
     }
 
@@ -109,6 +108,7 @@ class CertificateEmailDataMapperTest {
     }
 
     static class ExpectationsBuilder {
+
         private final ItemBuilder itemBuilder;
         private final Certificate.CertificateBuilder certificateBuilder;
 

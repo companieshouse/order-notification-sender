@@ -23,10 +23,10 @@ import org.testcontainers.kafka.ConfluentKafkaContainer;
 abstract class AbstractKafkaIT {
 
     protected static final String MAIN_TOPIC = "order-received";
-    protected static final String RETRY_TOPIC = "order-received-order-notification-sender-retry";
-    protected static final String ERROR_TOPIC = "order-received-order-notification-sender-error";
-    protected static final String INVALID_TOPIC = "order-received-order-notification-sender-invalid";
-    protected static final ConfluentKafkaContainer kafka = new ConfluentKafkaContainer("confluentinc/cp-kafka:latest");
+    protected static final String RETRY_TOPIC = "order-received-notification-retry";
+    protected static final String ERROR_TOPIC = "order-received-notification-error";
+    protected static final String INVALID_TOPIC = "order-received-notification-invalid";
+    protected static final ConfluentKafkaContainer kafka = new ConfluentKafkaContainer("confluentinc/cp-kafka:8.4.1");
 
     static {
         kafka.start();
@@ -45,6 +45,7 @@ abstract class AbstractKafkaIT {
         registry.add("kafka.bootstrap-servers", kafka::getBootstrapServers);
         registry.add("chs.kafka.api.url", () -> "http://localhost:18089");
         registry.add("internal.private.api.url", () -> "http://localhost:18089");
+        registry.add("internal.api.url", () -> "http://localhost:18089");
         registry.add("internal.api-url", () -> "http://localhost:18089");
         registry.add("kafka.consumer.retry.max-attempts", () -> 5);
         registry.add("kafka.consumer.retry.backoff-delay", () -> 100);

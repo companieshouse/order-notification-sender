@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Optional;
 import org.apache.kafka.clients.producer.ProducerInterceptor;
 import org.apache.kafka.clients.producer.ProducerRecord;
-import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.header.Header;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
@@ -56,11 +55,6 @@ public class InvalidMessageRouter implements ProducerInterceptor<String, Object>
 
         return new ProducerRecord<>(invalidTopic, null, producerRecord.key(), producerRecord.value(),
                 producerRecord.headers());
-    }
-
-    @Override
-    public void onAcknowledgement(RecordMetadata metadata, Exception exception) {
-        //
     }
 
     @Override

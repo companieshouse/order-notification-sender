@@ -3,7 +3,6 @@ package uk.gov.companieshouse.ordernotification.kafka;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -27,7 +26,7 @@ class ConsumerNonRetryableExceptionIT extends AbstractKafkaIT {
     }
 
     @Test
-    void testRepublishToFilingProcessedInvalidMessageTopicIfNonRetryableExceptionThrown() throws Exception {
+    void testDoesNotRepublishWhenNonRetryableExceptionThrown() throws Exception {
         // given
         OrderReceived orderReceived = new OrderReceived();
         orderReceived.setOrderUri("/orders/12345678");
@@ -48,6 +47,6 @@ class ConsumerNonRetryableExceptionIT extends AbstractKafkaIT {
         assertThat(recordsPerTopic(consumerRecords, MAIN_TOPIC)).isOne();
         assertThat(recordsPerTopic(consumerRecords, RETRY_TOPIC)).isZero();
         assertThat(recordsPerTopic(consumerRecords, ERROR_TOPIC)).isZero();
-        assertThat(recordsPerTopic(consumerRecords, INVALID_TOPIC)).isOne();
+        assertThat(recordsPerTopic(consumerRecords, INVALID_TOPIC)).isZero();
     }
 }
